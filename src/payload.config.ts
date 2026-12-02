@@ -14,6 +14,7 @@ import { Team } from './collections/Team'
 import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
+import { migrations } from './migrations'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
@@ -126,6 +127,7 @@ export default buildConfig({
     },
     push: process.env.NODE_ENV !== 'production' && process.env.DB_PUSH !== 'false',
     migrationDir: path.resolve(dirname, 'migrations'),
+    prodMigrations: migrations,
   }),
   collections: [Pages, Posts, Events, Team, Media, Categories, Users],
   cors: [getServerSideURL()].filter(Boolean),
