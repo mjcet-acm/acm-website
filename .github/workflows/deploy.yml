@@ -1,109 +1,108 @@
-name: Production Deployment
+name: Deploy
 
+# Staging deploys on every push to main. Production is manual and needs approval
+# (configure required reviewers on the "production" environment in GitHub).
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      environment:
+        description: Where to deploy
+        type: choice
+        options: [staging, production]
+        default: staging
 
 concurrency:
-  group: production_deployment
+  group: deploy-${{ github.event.inputs.environment || 'staging' }}
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
+  SSH_HOST: d17206.use2.stableserver.net
+  SSH_USER: mjcethosting
 
 jobs:
-  build-and-push:
-    name: Build & Push Container Image
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Extract metadata (tags, labels)
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          tags: |
-            type=raw,value=sha-${{ github.sha }}
-            type=sha,prefix=sha-,format=short
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
-
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          file: ./Dockerfile
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          build-args: |
-            NEXT_PUBLIC_SERVER_URL=https://acmmjcet.com
-            R2_PUBLIC_URL=https://media.acmmjcet.com
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
   deploy:
-    name: Deploy to OCI VM 1 (App Host)
-    needs: build-and-push
+    name: Build and deploy
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: read
-    if: github.ref == 'refs/heads/main'
-
+    timeout-minutes: 30
+    environment: ${{ github.event.inputs.environment || 'staging' }}
     steps:
-      - name: Execute Remote Deployment via SSH
-        uses: appleboy/ssh-action@v1.0.3
-        env:
-          TARGET_TAG: sha-${{ github.sha }}
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ACTOR: ${{ github.actor }}
+      - uses: actions/checkout@v4
+
+      - name: Resolve target
+        id: target
+        run: |
+          ENVN="${{ github.event.inputs.environment || 'staging' }}"
+          case "$ENVN" in
+            staging)    URL="${{ vars.SITE_URL }}"; DIR=acm-staging ;;
+            production) URL="${{ vars.SITE_URL }}"; DIR=acm-production ;;
+          esac
+          [ -n "$URL" ] || { echo "SITE_URL is not set for environment $ENVN" >&2; exit 1; }
+          echo "env=$ENVN" >> "$GITHUB_OUTPUT"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+          echo "id=$(date -u +%Y%m%d-%H%M%S)-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - uses: pnpm/action-setup@v4
         with:
-          host: ${{ secrets.OCI_HOST }}
-          username: ${{ secrets.OCI_USER || 'ubuntu' }}
-          key: ${{ secrets.OCI_SSH_KEY }}
-          envs: TARGET_TAG,GHCR_TOKEN,ACTOR
-          script: |
-            set -euo pipefail
-            cd /opt/acm-website || cd ~/acm-website
+          version: 11.8.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
 
-            if [ -n "${GHCR_TOKEN:-}" ]; then
-              echo "${GHCR_TOKEN}" | docker login ghcr.io -u "${ACTOR}" --password-stdin || true
-            fi
+      - name: Build
+        env:
+          NEXT_PUBLIC_SERVER_URL: ${{ steps.target.outputs.url }}
+          PAYLOAD_SECRET: ci-build-placeholder
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: pnpm run build
 
-            echo "=== Pulling Image Tag: ${TARGET_TAG} ==="
-            IMAGE_TAG=${TARGET_TAG} docker compose -f compose.prod.yaml pull app
+      - name: Assemble release
+        run: |
+          mkdir -p release/.next
+          cp -a .next/standalone/. release/
+          cp -a .next/static release/.next/static
+          cp -a public release/public
+          test -f release/server.js
 
-            echo "=== Rolling out Application Container ==="
-            IMAGE_TAG=${TARGET_TAG} docker compose -f compose.prod.yaml up -d app tunnel
+      - name: Configure SSH
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOST: ${{ vars.SSH_KNOWN_HOST }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOST" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
 
-            echo "=== Waiting for Readiness Probe ==="
-            for i in $(seq 1 12); do
-              if curl -s -f http://127.0.0.1:3000/api/health?type=readiness | grep -q '"status":"ok"'; then
-                echo "Readiness probe passed!"
-                exit 0
-              fi
-              echo "Waiting for container readiness ($i/12)..."
-              sleep 5
-            done
+      - name: Upload release
+        run: |
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes" \
+            release/ "${SSH_USER}@${SSH_HOST}:apps/${{ steps.target.outputs.dir }}/releases/${{ steps.target.outputs.id }}/"
 
-            echo "Deployment readiness probe failed after 60 seconds!" >&2
-            exit 1
+      - name: Activate (health check, automatic rollback)
+        run: |
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes \
+            "${SSH_USER}@${SSH_HOST}" "activate ${{ steps.target.outputs.id }}"
+
+      - name: Public smoke test
+        run: |
+          for i in $(seq 1 12); do
+            code=$(curl -sk -o /dev/null -w '%{http_code}' --max-time 20 "${{ steps.target.outputs.url }}/api/health?type=readiness" || true)
+            [ "$code" = "200" ] && { echo "healthy"; exit 0; }
+            sleep 5
+          done
+          echo "site not healthy after deploy" >&2
+          exit 1
+
+      - name: Remove key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
