@@ -9,9 +9,37 @@
     }
   }
 
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: base(0.5);
+    list-style: none;
+    margin: base(0.75) 0;
+    padding: 0;
+
+    & li {
+      display: flex;
+      flex-direction: column;
+      padding: base(0.6);
+      border: 1px solid var(--theme-elevation-150);
+      border-radius: 4px;
+    }
+
+    & strong {
+      font-size: 1.6rem;
+      line-height: 1.1;
+    }
+
+    & span {
+      color: var(--theme-elevation-600);
+      font-size: 0.85rem;
+    }
+  }
+
   &__instructions {
-    list-style: decimal;
+    list-style: disc;
     margin-bottom: base(0.5);
+    padding-left: base(1);
 
     & li {
       width: 100%;

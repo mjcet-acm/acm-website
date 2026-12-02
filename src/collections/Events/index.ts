@@ -1,8 +1,8 @@
 import type { CollectionConfig } from 'payload'
 import { slugField } from 'payload'
 
-import { authenticated } from '../../access/authenticated'
-import { authenticatedOrPublished } from '../../access/authenticatedOrPublished'
+import { isEditor } from '../../access/roles'
+import { editorOrPublished } from '../../access/editorOrPublished'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { revalidateDeleteEvent, revalidateEvent } from './hooks/revalidateEvent'
@@ -10,10 +10,10 @@ import { revalidateDeleteEvent, revalidateEvent } from './hooks/revalidateEvent'
 export const Events: CollectionConfig<'events'> = {
   slug: 'events',
   access: {
-    create: authenticated,
-    delete: authenticated,
-    read: authenticatedOrPublished,
-    update: authenticated,
+    create: isEditor,
+    delete: isEditor,
+    read: editorOrPublished,
+    update: isEditor,
   },
   defaultPopulate: {
     title: true,

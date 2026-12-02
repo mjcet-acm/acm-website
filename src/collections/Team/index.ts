@@ -1,16 +1,16 @@
 import type { CollectionConfig } from 'payload'
 
-import { authenticated } from '../../access/authenticated'
-import { authenticatedOrPublished } from '../../access/authenticatedOrPublished'
+import { isEditor } from '../../access/roles'
+import { editorOrPublished } from '../../access/editorOrPublished'
 import { revalidateDeleteTeam, revalidateTeam } from './hooks/revalidateTeam'
 
 export const Team: CollectionConfig<'team'> = {
   slug: 'team',
   access: {
-    create: authenticated,
-    delete: authenticated,
-    read: authenticatedOrPublished,
-    update: authenticated,
+    create: isEditor,
+    delete: isEditor,
+    read: editorOrPublished,
+    update: isEditor,
   },
   defaultPopulate: {
     name: true,
