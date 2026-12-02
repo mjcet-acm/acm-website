@@ -20,3 +20,4 @@ overrides:
   ws: '>=8.23.1'
   cross-spawn: '>=7.1.0 <8'
   happy-dom: '>=21.0.4'
+nodeLinker: hoisted
