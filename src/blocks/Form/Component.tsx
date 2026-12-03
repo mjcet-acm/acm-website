@@ -10,6 +10,7 @@ import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
 
 import { fields } from './fields'
 import { getClientSideURL } from '@/utilities/getURL'
+import { HONEYPOT_FIELD } from './honeypot'
 
 export type FormBlockType = {
   blockName?: string
@@ -82,8 +83,8 @@ export const FormBlock: React.FC<
             setIsLoading(false)
 
             setError({
-              message: res.errors?.[0]?.message || 'Internal Server Error',
-              status: res.status,
+              message: res.errors?.[0]?.message || 'Something went wrong. Please try again.',
+              status: String(req.status),
             })
 
             return
@@ -124,7 +125,11 @@ export const FormBlock: React.FC<
             <RichText data={confirmationMessage} />
           )}
           {isLoading && !hasSubmitted && <p>Loading, please wait...</p>}
-          {error && <div>{`${error.status || '500'}: ${error.message || ''}`}</div>}
+          {error && (
+            <p className="mb-4 text-sm text-destructive" role="alert">
+              {error.message || 'Something went wrong. Please try again.'}
+            </p>
+          )}
           {!hasSubmitted && (
             <form id={formID} onSubmit={handleSubmit(onSubmit)}>
               <div className="mb-4 last:mb-0">
@@ -151,7 +156,17 @@ export const FormBlock: React.FC<
                   })}
               </div>
 
-              <Button form={formID} type="submit" variant="default">
+              {/* Spam trap: hidden from people, filled in by bots. */}
+              <input
+                aria-hidden="true"
+                autoComplete="off"
+                className="absolute left-[-9999px] h-px w-px overflow-hidden"
+                tabIndex={-1}
+                type="text"
+                {...register(HONEYPOT_FIELD as never)}
+              />
+
+              <Button disabled={isLoading} form={formID} type="submit" variant="default">
                 {submitButtonLabel}
               </Button>
             </form>

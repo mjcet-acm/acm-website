@@ -33,6 +33,10 @@ ones. Nobody needs a password handed over. If the maintainer changes, follow sec
 
 - **Add an event / team member / news post:** Admin > the collection > Create new > Publish. The site updates immediately.
 - **Registrations:** Admin > Form Submissions (visible to editors and owners only; contains students' personal data).
+- **Edit the home or contact page:** Admin > Pages > Home (or Contact) > edit > Publish. Header and footer links: Admin > Globals.
+- **Contact form:** messages are emailed to `acm@mjcollege.ac.in` (Reply goes straight to the visitor) and kept under Form Submissions.
+  To change the address: Admin > Forms > Contact > Emails. Spam protection: a hidden trap field, 5 messages per visitor per
+  10 minutes and 40 per hour overall, to stay under the host's email limit.
 - **Invite an officer:** Admin > Team Access > Create new. Choose a role, then ask them to use *Forgot password* to set their own.
 - **Someone leaves:** Team Access > open them > untick *Active*. They can no longer sign in.
 - **Roles:** `owner` manages people and settings, `editor` edits and publishes content, `viewer` can only look (including drafts).
@@ -93,6 +97,10 @@ health check emails `webmaster@` on the second consecutive failure and again on 
 - **Builds are too big for the server** (about 3 GB of memory). Always build in GitHub Actions, never on the host.
 - **Memory:** the app idles around 200 MB and peaks near 450 MB while resizing images. The real account limit is unknown.
 - **Email limit is 100 messages per hour.** Fine for password resets and form alerts, not for a newsletter.
+- **`src/content/` is only the first version** of the home and contact pages, written once by a migration. After that the
+  database is the source of truth; editing those files does not change the live pages.
+- **Logo files** in `public/` (`logo-navy.png`, `logo-white.png`, `icon-512.png`, `apple-touch-icon.png`, `favicon.ico`,
+  `og-image.png`) were generated from the chapter's master logo. Regenerate all of them together if the logo changes.
 - **`mjcet.hosting4.acm.org` and `www`** are redirected to `mjcet.acm.org` by rules in `public_html/.htaccess`
   (`deploy/htaccess-canonical.conf`). If the Node app is ever re-registered, re-apply them.
 - **PostgreSQL 13 is end-of-life** and managed by ACM's host; we cannot upgrade it.

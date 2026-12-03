@@ -1,0 +1,19 @@
+.acm-admin-logo img {
+  height: 72px;
+  width: auto;
+}
+
+.acm-admin-logo--dark,
+html[data-theme='dark'] .acm-admin-logo--light {
+  display: none;
+}
+
+html[data-theme='dark'] .acm-admin-logo--dark {
+  display: block;
+}
+
+.acm-admin-icon {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+}

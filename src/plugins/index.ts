@@ -3,9 +3,9 @@ import { nestedDocsPlugin } from '@payloadcms/plugin-nested-docs'
 import { redirectsPlugin } from '@payloadcms/plugin-redirects'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { searchPlugin } from '@payloadcms/plugin-search'
-import { s3Storage } from '@payloadcms/storage-s3'
 import { Plugin } from 'payload'
 import { revalidateRedirects } from '@/hooks/revalidateRedirects'
+import { limitFormSubmissions } from '@/hooks/limitFormSubmissions'
 import { isEditor } from '@/access/roles'
 import { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
 import { FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
@@ -68,6 +68,9 @@ export const plugins: Plugin[] = [
       payment: false,
     },
     formSubmissionOverrides: {
+      hooks: {
+        beforeChange: [limitFormSubmissions],
+      },
       access: {
         read: isEditor,
         update: isEditor,
@@ -110,30 +113,4 @@ export const plugins: Plugin[] = [
       },
     },
   }),
-  ...(process.env.R2_BUCKET
-    ? [
-        s3Storage({
-          collections: {
-            media: process.env.R2_PUBLIC_URL
-              ? {
-                  generateFileURL: ({ filename, prefix }) => {
-                    const baseUrl = process.env.R2_PUBLIC_URL?.replace(/\/+$/, '')
-                    return `${baseUrl}${prefix ? `/${prefix}` : ''}/${filename}`
-                  },
-                }
-              : true,
-          },
-          bucket: process.env.R2_BUCKET,
-          config: {
-            endpoint: process.env.R2_ENDPOINT,
-            credentials: {
-              accessKeyId: process.env.R2_ACCESS_KEY_ID || '',
-              secretAccessKey: process.env.R2_SECRET_ACCESS_KEY || '',
-            },
-            region: 'auto',
-            forcePathStyle: true,
-          },
-        }),
-      ]
-    : []),
 ]
