@@ -40,7 +40,8 @@ jobs:
 
   test:
     name: Integration and end-to-end tests
-    runs-on: ubuntu-latest
+    # Pinned: this Playwright version has no Chromium for the newer ubuntu-latest image.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     # same major version as the ACM host (PostgreSQL 13)
     services:
