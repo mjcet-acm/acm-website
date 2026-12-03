@@ -1,3 +1,10 @@
+> **ARCHIVED. This is not how the site is deployed.**
+> This was the original plan: two Oracle Cloud free-tier VMs behind a Cloudflare Tunnel at `acmmjcet.com`.
+> It was never put into service. The live site runs on the ACM chapter cPanel hosting. See
+> [`../HANDOVER.md`](../HANDOVER.md) and [`../../deploy/README.md`](../../deploy/README.md).
+> Kept because the reasoning about Cloudflare Workers limits and 1 GB memory tuning is still useful if the
+> site ever has to move to a VPS.
+
 # Architecture Decision Record (ADR): Cloudflare & Zero-Cost Production Deployment
 
 **Project**: MJCET ACM Student Chapter Website (`acm-website`)  

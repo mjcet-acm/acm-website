@@ -20,9 +20,12 @@ export async function login({
 }: LoginOptions): Promise<void> {
   await page.goto(`${serverURL}/admin/login`)
 
+  await page.waitForLoadState('networkidle')
   await page.fill('#field-email', user.email)
   await page.fill('#field-password', user.password)
-  await page.click('button[type="submit"]')
+  // Playwright's actionability wait can stall on this button in headless Chromium even
+  // though it is visible, enabled and unobstructed, so submit with the keyboard instead.
+  await page.press('#field-password', 'Enter')
 
   await page.waitForURL(`${serverURL}/admin`)
 
