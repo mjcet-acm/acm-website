@@ -1,3 +1,4 @@
+# ARCHIVED: Oracle Cloud deployment, not in use. See docs/HANDOVER.md for how the site runs.
 services:
   app:
     image: ${IMAGE_NAME:-ghcr.io/mjcet-acm/acm-website}:${IMAGE_TAG:-latest}

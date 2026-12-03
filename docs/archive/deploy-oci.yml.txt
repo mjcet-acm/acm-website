@@ -1,3 +1,4 @@
+# ARCHIVED: old Oracle deploy workflow, never worked (every run failed). Kept for reference only.
 name: Production Deployment
 
 on:

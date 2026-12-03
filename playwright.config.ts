@@ -11,6 +11,8 @@ import 'dotenv/config'
  */
 export default defineConfig({
   testDir: './tests/e2e',
+  // The dev server compiles the admin UI on first request, which can take over a minute.
+  timeout: 120_000,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
   /* Retry on CI only */
@@ -30,12 +32,25 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'], channel: 'chromium' },
+      use: {
+        ...devices['Desktop Chrome'],
+        channel: 'chromium',
+        // Lets a developer on an OS Playwright cannot download browsers for point at a local Chrome.
+        launchOptions: process.env.PW_CHROMIUM_PATH
+          ? { executablePath: process.env.PW_CHROMIUM_PATH }
+          : {},
+      },
     },
   ],
   webServer: {
-    command: 'pnpm dev',
-    reuseExistingServer: true,
+    // CI points this at the production build; locally it defaults to the dev server.
+    // 'pnpm test:e2e' puts --import=tsx/esm in NODE_OPTIONS for the test runner; a production
+    // server that inherits it never starts listening, so clear it for the server process only.
+    command: process.env.PW_SERVER_COMMAND
+      ? `env -u NODE_OPTIONS ${process.env.PW_SERVER_COMMAND}`
+      : 'pnpm dev',
+    reuseExistingServer: !process.env.CI,
+    timeout: 180_000,
     url: 'http://localhost:3000',
   },
 })
