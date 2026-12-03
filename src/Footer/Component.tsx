@@ -84,7 +84,7 @@ export async function Footer() {
 
             <div className="flex items-center gap-3 pt-2 text-muted-foreground">
               <a
-                href="https://linkedin.com/company/mjcetacm"
+                href="https://www.linkedin.com/company/acmmjcet"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="rounded-lg border border-border p-2 transition-colors hover:border-primary hover:text-primary"
@@ -93,7 +93,7 @@ export async function Footer() {
                 <Linkedin className="h-4 w-4" />
               </a>
               <a
-                href="https://instagram.com/mjcetacm"
+                href="https://www.instagram.com/mjcet_acm/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="rounded-lg border border-border p-2 transition-colors hover:border-primary hover:text-primary"

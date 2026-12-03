@@ -1,7 +1,8 @@
 import type { RequiredDataFromCollectionSlug } from 'payload'
 
-// Used for pre-seeded content so that the homepage is not empty
-export const homeStatic: RequiredDataFromCollectionSlug<'pages'> = {
+// First version of the home page, written to the database by a migration.
+// After that, officers edit it in /admin; changing this file does not change the live page.
+export const homePage: RequiredDataFromCollectionSlug<'pages'> = {
   slug: 'home',
   _status: 'published',
   hero: {

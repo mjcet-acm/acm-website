@@ -76,6 +76,15 @@ export default buildConfig({
     components: {
       beforeLogin: ['@/components/BeforeLogin'],
       beforeDashboard: ['@/components/BeforeDashboard'],
+      graphics: {
+        Logo: '@/components/AdminGraphics#AdminLogo',
+        Icon: '@/components/AdminGraphics#AdminIcon',
+      },
+    },
+    meta: {
+      titleSuffix: ' | MJCET ACM admin',
+      icons: [{ rel: 'icon', type: 'image/x-icon', url: '/favicon.ico' }],
+      openGraph: { images: [{ url: '/og-image.png', width: 1200, height: 630 }] },
     },
     importMap: {
       baseDir: path.resolve(dirname),

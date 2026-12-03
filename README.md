@@ -2,8 +2,7 @@
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js)](https://nextjs.org)
 [![Payload CMS](https://img.shields.io/badge/Payload_CMS-3.92-blue?style=flat-square&logo=payloadcms)](https://payloadcms.com)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?style=flat-square&logo=postgresql)](https://www.postgresql.org/)
-[![Cloudflare R2](https://img.shields.io/badge/Cloudflare_R2-S3_Compatible-F38020?style=flat-square&logo=cloudflare)](https://www.cloudflare.com/products/r2/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-13-336791?style=flat-square&logo=postgresql)](https://www.postgresql.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue?style=flat-square&logo=typescript)](https://www.typescriptlang.org)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=flat-square&logo=tailwind-css)](https://tailwindcss.com)
 
@@ -26,7 +25,7 @@ Official web portal for the **ACM Student Chapter** at **Muffakham Jah College o
 - **Frontend & server**: [Next.js 16](https://nextjs.org/) (App Router, React 19)
 - **CMS / backend**: [Payload CMS 3](https://payloadcms.com/) running inside Next.js, with owner / editor / viewer roles
 - **Database**: PostgreSQL via `@payloadcms/db-postgres`; schema changes only through committed migrations in production
-- **Media**: local disk (`MEDIA_DIR`), optional Cloudflare R2 via `@payloadcms/storage-s3` if `R2_BUCKET` is set
+- **Media**: local disk on the server (`MEDIA_DIR`), included in the nightly backups
 - **Email**: SMTP through the hosting mail server (`SMTP_*` variables)
 - **Styling**: Tailwind CSS v4 + Radix UI / shadcn/ui
 - **Hosting**: ACM chapter cPanel hosting; deploys by GitHub Actions. See [`docs/HANDOVER.md`](docs/HANDOVER.md).
@@ -86,7 +85,6 @@ Follow the on-screen instructions on `/admin` to register your initial administr
 ## 📂 Project Structure
 
 ```
-├── .agents/              # Agent skills and customizations
 ├── public/               # Static assets & public files
 ├── src/
 │   ├── app/
@@ -98,13 +96,12 @@ Follow the on-screen instructions on `/admin` to register your initial administr
 │   ├── fields/           # Reusable schema fields (Lexical rich text, links, slugs)
 │   ├── globals/          # Global configs (Header and Footer navigation)
 │   ├── heros/            # Hero variations (HighImpact, MediumImpact, LowImpact)
-│   ├── plugins/          # Payload plugins (SEO, Redirects, optional R2 storage)
+│   ├── plugins/          # Payload plugins (SEO, redirects, forms, search)
 │   ├── utilities/        # Helper utilities (URL formatters, OpenGraph mergers)
 │   └── payload.config.ts # Core Payload CMS configuration
 ├── docker-compose.yml    # Local PostgreSQL service definition
 ├── deploy/               # Server scripts: launcher, deploy gate, backups, health check
 ├── docs/                 # HANDOVER.md (operations) and archive/
-├── Dockerfile            # Container build (kept for portability; not used in production)
 ├── next.config.ts        # Next.js configuration (standalone output enabled)
 └── package.json          # Scripts and project dependencies
 ```
@@ -159,8 +156,9 @@ Mount Pleasant, 8-2-249 to 267, Road No. 3, Banjara Hills, Hyderabad, Telangana 
 
 - **Website**: [mjcet.acm.org](https://mjcet.acm.org)
 - **GitHub**: [@mjcet-acm](https://github.com/mjcet-acm)
-- **Instagram**: [@mjcetacm](https://instagram.com/mjcetacm)
-- **LinkedIn**: [MJCET ACM Student Chapter](https://linkedin.com/company/mjcetacm)
+- **Instagram**: [@mjcet_acm](https://www.instagram.com/mjcet_acm/)
+- **LinkedIn**: [ACM MJCET](https://www.linkedin.com/company/acmmjcet)
+- **Email**: [acm@mjcollege.ac.in](mailto:acm@mjcollege.ac.in)
 
 ---
 
