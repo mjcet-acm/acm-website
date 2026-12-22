@@ -7,6 +7,14 @@ import { CallToAction } from '../../blocks/CallToAction/config'
 import { Content } from '../../blocks/Content/config'
 import { FormBlock } from '../../blocks/Form/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
+import { Community } from '../../blocks/Community/config'
+import { EventStrip } from '../../blocks/EventStrip/config'
+import { History } from '../../blocks/History/config'
+import { Initiatives } from '../../blocks/Initiatives/config'
+import { Quotes } from '../../blocks/Quotes/config'
+import { Speakers } from '../../blocks/Speakers/config'
+import { Sponsors } from '../../blocks/Sponsors/config'
+import { Thesis } from '../../blocks/Thesis/config'
 import { hero } from '@/heros/config'
 import { slugField } from 'payload'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
@@ -72,7 +80,21 @@ export const Pages: CollectionConfig<'pages'> = {
             {
               name: 'layout',
               type: 'blocks',
-              blocks: [CallToAction, Content, MediaBlock, Archive, FormBlock],
+              blocks: [
+                CallToAction,
+                Content,
+                MediaBlock,
+                Archive,
+                FormBlock,
+                Thesis,
+                EventStrip,
+                Sponsors,
+                Speakers,
+                Quotes,
+                Initiatives,
+                History,
+                Community,
+              ],
               required: true,
               admin: {
                 initCollapsed: true,

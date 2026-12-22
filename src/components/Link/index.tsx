@@ -20,6 +20,17 @@ type CMSLinkType = {
   url?: string | null
 }
 
+export const resolveHref = ({
+  type,
+  reference,
+  url,
+}: Pick<CMSLinkType, 'type' | 'reference' | 'url'>): string | null | undefined =>
+  type === 'reference' && typeof reference?.value === 'object' && reference.value.slug
+    ? `${reference?.relationTo !== 'pages' ? `/${reference?.relationTo}` : ''}/${
+        reference.value.slug
+      }`
+    : url
+
 export const CMSLink: React.FC<CMSLinkType> = (props) => {
   const {
     type,
@@ -33,12 +44,7 @@ export const CMSLink: React.FC<CMSLinkType> = (props) => {
     url,
   } = props
 
-  const href =
-    type === 'reference' && typeof reference?.value === 'object' && reference.value.slug
-      ? `${reference?.relationTo !== 'pages' ? `/${reference?.relationTo}` : ''}/${
-          reference.value.slug
-        }`
-      : url
+  const href = resolveHref({ type, reference, url })
 
   if (!href) return null
 

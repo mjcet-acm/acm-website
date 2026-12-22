@@ -1,5 +1,6 @@
 import * as migration_20261202_173025_initial from './20261202_173025_initial';
 import * as migration_20261202_175925_roles_and_admin from './20261202_175925_roles_and_admin';
+import * as migration_20261203_170000_redesign_schema from './20261203_170000_redesign_schema';
 import * as migration_20261203_180000_chapter_pages from './20261203_180000_chapter_pages';
 
 export const migrations = [
@@ -11,7 +12,12 @@ export const migrations = [
   {
     up: migration_20261202_175925_roles_and_admin.up,
     down: migration_20261202_175925_roles_and_admin.down,
-    name: '20261202_175925_roles_and_admin'
+    name: '20261202_175925_roles_and_admin',
+  },
+  {
+    up: migration_20261203_170000_redesign_schema.up,
+    down: migration_20261203_170000_redesign_schema.down,
+    name: '20261203_170000_redesign_schema',
   },
   {
     up: migration_20261203_180000_chapter_pages.up,

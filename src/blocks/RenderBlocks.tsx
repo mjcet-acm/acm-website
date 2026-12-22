@@ -4,17 +4,46 @@ import type { Page } from '@/payload-types'
 
 import { ArchiveBlock } from '@/blocks/ArchiveBlock/Component'
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
+import { CommunityBlock } from '@/blocks/Community/Component'
 import { ContentBlock } from '@/blocks/Content/Component'
+import { EventStripBlock } from '@/blocks/EventStrip/Component'
 import { FormBlock } from '@/blocks/Form/Component'
+import { HistoryBlock } from '@/blocks/History/Component'
+import { InitiativesBlock } from '@/blocks/Initiatives/Component'
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
+import { QuotesBlock } from '@/blocks/Quotes/Component'
+import { SpeakersBlock } from '@/blocks/Speakers/Component'
+import { SponsorsBlock } from '@/blocks/Sponsors/Component'
+import { ThesisBlock } from '@/blocks/Thesis/Component'
 
 const blockComponents = {
   archive: ArchiveBlock,
+  community: CommunityBlock,
   content: ContentBlock,
   cta: CallToActionBlock,
+  eventStrip: EventStripBlock,
   formBlock: FormBlock,
+  history: HistoryBlock,
+  initiatives: InitiativesBlock,
   mediaBlock: MediaBlock,
+  quotes: QuotesBlock,
+  speakers: SpeakersBlock,
+  sponsors: SponsorsBlock,
+  thesis: ThesisBlock,
 }
+
+// These draw their own full-width <section> with the design's spacing.
+const fullBleed = new Set([
+  'community',
+  'cta',
+  'eventStrip',
+  'history',
+  'initiatives',
+  'quotes',
+  'speakers',
+  'sponsors',
+  'thesis',
+])
 
 export const RenderBlocks: React.FC<{
   blocks: Page['layout'][0][]
@@ -33,10 +62,15 @@ export const RenderBlocks: React.FC<{
             const Block = blockComponents[blockType]
 
             if (Block) {
-              return (
+              const rendered = (
+                // @ts-expect-error there may be some mismatch between the expected types here
+                <Block {...block} disableInnerContainer />
+              )
+              return fullBleed.has(blockType) ? (
+                <Fragment key={index}>{rendered}</Fragment>
+              ) : (
                 <div className="my-16" key={index}>
-                  {/* @ts-expect-error there may be some mismatch between the expected types here */}
-                  <Block {...block} disableInnerContainer />
+                  {rendered}
                 </div>
               )
             }

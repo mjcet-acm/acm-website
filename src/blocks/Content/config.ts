@@ -49,6 +49,15 @@ const columnFields: Field[] = [
     label: false,
   },
   {
+    name: 'media',
+    type: 'upload',
+    relationTo: 'media',
+    admin: {
+      condition: (_data, _siblingData, { blockData }) => blockData?.appearance === 'cards',
+      description: 'Card photo, 16:9, at least 900 × 506 px.',
+    },
+  },
+  {
     name: 'enableLink',
     type: 'checkbox',
   },
@@ -67,6 +76,27 @@ export const Content: Block = {
   slug: 'content',
   interfaceName: 'ContentBlock',
   fields: [
+    {
+      name: 'appearance',
+      type: 'select',
+      defaultValue: 'default',
+      options: [
+        { label: 'Columns', value: 'default' },
+        { label: 'Large centred statement', value: 'intro' },
+        { label: 'Cards with photos ("What we do")', value: 'cards' },
+      ],
+      admin: {
+        description: 'Large centred statement: bold words show in ACM blue.',
+      },
+    },
+    {
+      type: 'row',
+      admin: { condition: (_data, siblingData) => siblingData?.appearance === 'cards' },
+      fields: [
+        { name: 'heading', type: 'text', admin: { width: '50%' } },
+        { name: 'description', type: 'text', admin: { width: '50%' } },
+      ],
+    },
     {
       name: 'columns',
       type: 'array',
