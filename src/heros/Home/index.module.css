@@ -1,0 +1,69 @@
+/* Officer photos arrive as --hero-large/--hero-small and --photo-large/--photo-small. */
+.hero {
+  --hero-image: var(--hero-large);
+}
+
+.hero :global(.photo-letter-layer) {
+  background-image: var(--photo-large);
+}
+
+@media (max-width: 800px) {
+  .hero {
+    --hero-image: var(--hero-small);
+  }
+
+  .hero :global(.photo-letter-layer) {
+    background-image: var(--photo-small);
+  }
+}
+
+/* The officer's rich text: the h1 is styled by .hero-copy h1, paragraphs as the kicker. */
+.copy :global(.payload-richtext) p {
+  max-width: 720px;
+  margin: 1.6rem 0 0;
+  color: rgb(255 255 255 / 0.76);
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  font-weight: 360;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+/* .button-light takes --foreground, which turns light in the dark theme. */
+.actions :global(.button-light:not(:hover, :focus-visible)) {
+  color: var(--navy);
+}
+
+/* Land exactly at the end of the hero, under the fixed header's scroll padding. */
+.discover {
+  scroll-margin-top: -76px;
+}
+
+.hero[data-paused] :global(.photo-letter-layer),
+.hero[data-paused] :global(.hero-scroll-arrow) {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero :global(.photo-letter-frame),
+  .hero :global(.hero-copy),
+  .hero :global(.hero-scroll-arrow),
+  body:has(.hero) :global(.site-header) {
+    animation: none;
+  }
+
+  /* One still photo per letter. */
+  .hero :global(.photo-letter-layer) {
+    animation: none;
+    opacity: 0;
+  }
+
+  .hero :global(.photo-letter-layer:first-child) {
+    opacity: 1;
+  }
+}
