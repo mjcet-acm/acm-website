@@ -37,7 +37,6 @@ export const EventCard: React.FC<{ event: Event }> = ({ event }) => {
             htmlElement={null}
             alt=""
             fill
-            pictureClassName="absolute inset-0"
             size="(max-width: 760px) 100vw, (max-width: 980px) 50vw, 380px"
           />
         )}

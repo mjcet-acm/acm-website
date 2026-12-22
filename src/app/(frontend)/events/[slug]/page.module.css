@@ -51,6 +51,11 @@
   line-height: 1.6;
 }
 
+/* The form block brings its own page container; align it with the text column. */
+.register :global(.container-wide) {
+  width: 100%;
+}
+
 .notice {
   margin: 3rem 0 0;
   border: 1px solid var(--border);

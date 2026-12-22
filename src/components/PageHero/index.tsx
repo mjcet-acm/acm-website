@@ -33,7 +33,6 @@ export function PageHero({
           srcSet="/hero/banner-800.webp 800w, /hero/banner.webp 1600w"
           sizes="100vw"
           alt=""
-          fetchPriority="high"
         />
       )}
       <div className="page-hero-shade" />
