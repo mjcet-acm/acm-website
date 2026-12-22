@@ -134,7 +134,7 @@ html {
   border-radius: 999px;
   background: white;
   padding: 0.5rem 1rem;
-  color: var(--foreground);
+  color: var(--navy);
   transition:
     background-color 180ms ease,
     color 180ms ease;
@@ -461,7 +461,7 @@ body:has(.hero-home) .site-header {
 .button-light {
   border-color: white;
   background: white;
-  color: var(--foreground);
+  color: var(--navy);
 }
 
 .button-light:hover,
