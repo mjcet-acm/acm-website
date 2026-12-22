@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Media } from '@/components/Media'
 import { formatEventDate } from '@/utilities/formatDateTime'
 import type { Event } from '@/payload-types'
+import { isEventOver } from '@/utilities/eventStatus'
 import { Calendar, MapPin, ArrowRight } from 'lucide-react'
 
 export const EventCard: React.FC<{ event: Event }> = ({ event }) => {
@@ -16,7 +17,7 @@ export const EventCard: React.FC<{ event: Event }> = ({ event }) => {
     symposium: 'Symposium',
   }
 
-  const isPast = new Date(startDate).getTime() < Date.now()
+  const isPast = isEventOver(event)
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-all duration-300 hover:border-primary/50 hover:shadow-lg">

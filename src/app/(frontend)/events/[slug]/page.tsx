@@ -8,6 +8,7 @@ import RichText from '@/components/RichText'
 import { FormBlock } from '@/blocks/Form/Component'
 import { formatEventDate } from '@/utilities/formatDateTime'
 import { getGoogleCalendarUrl } from '@/utilities/calendar'
+import { hasEventStarted, isEventOver } from '@/utilities/eventStatus'
 import { Calendar, MapPin, Clock, ExternalLink } from 'lucide-react'
 import type { Event } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
@@ -100,7 +101,8 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
   if (!event) return <PayloadRedirects url={url} />
 
   const { title, bannerImage, eventType, startDate, endDate, locationType, venue, summary, content, registrationForm } = event
-  const isPast = new Date(startDate).getTime() < Date.now()
+  const isPast = isEventOver(event)
+  const registrationClosed = hasEventStarted(event)
 
   const googleCalendarUrl = getGoogleCalendarUrl({
     title,
@@ -233,7 +235,7 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
         )}
 
         {/* Native Registration Form */}
-        {registrationForm && typeof registrationForm === 'object' && !isPast && (
+        {registrationForm && typeof registrationForm === 'object' && !registrationClosed && (
           <div className="mt-12 rounded-2xl border border-primary/20 bg-card p-8 shadow-sm">
             <div className="mb-6 border-b pb-4">
               <h2 className="text-2xl font-bold tracking-tight">Register for this Event</h2>

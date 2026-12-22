@@ -4,6 +4,7 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { EventCard } from '@/components/EventCard'
 import type { Event } from '@/payload-types'
+import { splitEvents } from '@/utilities/eventStatus'
 
 export const dynamic = 'force-dynamic'
 
@@ -36,11 +37,7 @@ export default async function EventsPage() {
     }
   }
 
-  const now = new Date().getTime()
-  const upcomingEvents = events.filter((e) => new Date(e.startDate).getTime() >= now)
-  const pastEvents = events
-    .filter((e) => new Date(e.startDate).getTime() < now)
-    .sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime())
+  const { upcoming: upcomingEvents, past: pastEvents } = splitEvents(events)
 
   return (
     <div className="py-16 md:py-24">
