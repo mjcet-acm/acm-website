@@ -58,6 +58,8 @@ pull request -> CI (lint, deploy script tests, typecheck + audit + build, integr
   and checks `/api/health?type=readiness`. If that check fails it **switches back automatically**. GitHub then confirms
   the server reports the new release as live and the public site is healthy.
 - Database changes run at start-up from `src/migrations/`. Never hand-edit the production database.
+- Workflow actions are pinned to commit SHAs (version in a comment). Dependabot opens a weekly PR to update them;
+  merge it like any other change.
 
 ### Roll back
 
@@ -82,7 +84,8 @@ bash ~/apps/bin/activate-release.sh ~/apps/acm-production <older-id> https://mjc
 - [ ] Also require `Lint` and `Deploy script tests` once they pass on `main` (Lint passes after the redesign's lint fix).
 - [x] Secret scanning and push protection on.
 - [x] Unused `OCI_*` secrets deleted.
-- [ ] A second required reviewer on the `production` environment (Settings > Environments > production).
+- [ ] A second required reviewer on the `production` environment (Settings > Environments > production), and
+  *Deployment branches* limited to `main` there (the workflows also refuse production from other branches).
 - [ ] Install the changed server scripts and add the backup alert address to cron (`deploy/README.md`, "Install or update server scripts").
 - [ ] Off-site backups running on a chapter machine (section 9).
 
