@@ -6,6 +6,8 @@ import type { CallToActionBlock as CTABlockProps } from '@/payload-types'
 import RichText from '@/components/RichText'
 import { resolveHref } from '@/components/Link'
 
+import styles from './styles.module.css'
+
 // The dark closing band: heading, one line of text and up to two pill buttons.
 export const CallToActionBlock: React.FC<CTABlockProps> = ({ links, richText }) => {
   const buttons = (links ?? []).flatMap(({ link }, i) => {
@@ -22,7 +24,7 @@ export const CallToActionBlock: React.FC<CTABlockProps> = ({ links, richText }) 
           <div className="join-actions">
             {buttons.map((link) => (
               <Link
-                className={`button ${link.appearance === 'outline' ? 'button-outline-light' : 'button-light'}`}
+                className={`button ${link.appearance === 'outline' ? 'button-outline-light' : `button-light ${styles.light}`}`}
                 href={link.href}
                 key={link.key}
                 {...(link.newTab ? { rel: 'noopener noreferrer', target: '_blank' } : {})}

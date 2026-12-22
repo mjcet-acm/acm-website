@@ -31,6 +31,7 @@ export const SpeakersBlock: React.FC<SpeakersBlockProps> = ({ heading, speakers 
                       resource={photo}
                       alt=""
                       fill
+                      pictureClassName="absolute inset-0"
                       size="56px"
                       imgClassName="object-cover"
                     />
