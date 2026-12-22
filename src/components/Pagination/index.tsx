@@ -1,101 +1,56 @@
-'use client'
-import {
-  Pagination as PaginationComponent,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from '@/components/ui/pagination'
-import { cn } from '@/utilities/ui'
-import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import React from 'react'
 
+import { cn } from '@/utilities/ui'
+
+import styles from './index.module.css'
+
+const href = (page: number) => (page === 1 ? '/posts' : `/posts/page/${page}`)
+
+// Previous / next and the neighbouring page numbers, as real links.
 export const Pagination: React.FC<{
   className?: string
   page: number
   totalPages: number
-}> = (props) => {
-  const router = useRouter()
-
-  const { className, page, totalPages } = props
-  const hasNextPage = page < totalPages
-  const hasPrevPage = page > 1
-
-  const hasExtraPrevPages = page - 1 > 1
-  const hasExtraNextPages = page + 1 < totalPages
+}> = ({ className, page, totalPages }) => {
+  const pages = [page - 1, page, page + 1].filter((n) => n >= 1 && n <= totalPages)
 
   return (
-    <div className={cn('my-12', className)}>
-      <PaginationComponent>
-        <PaginationContent>
-          <PaginationItem>
-            <PaginationPrevious
-              disabled={!hasPrevPage}
-              onClick={() => {
-                router.push(`/posts/page/${page - 1}`)
-              }}
-            />
-          </PaginationItem>
-
-          {hasExtraPrevPages && (
-            <PaginationItem>
-              <PaginationEllipsis />
-            </PaginationItem>
-          )}
-
-          {hasPrevPage && (
-            <PaginationItem>
-              <PaginationLink
-                onClick={() => {
-                  router.push(`/posts/page/${page - 1}`)
-                }}
-              >
-                {page - 1}
-              </PaginationLink>
-            </PaginationItem>
-          )}
-
-          <PaginationItem>
-            <PaginationLink
-              isActive
-              onClick={() => {
-                router.push(`/posts/page/${page}`)
-              }}
+    <nav aria-label="Pages" className={cn(styles.pagination, className)}>
+      {page > 1 ? (
+        <Link className={styles.step} href={href(page - 1)} rel="prev">
+          Previous
+        </Link>
+      ) : (
+        <span className={styles.step} aria-disabled="true">
+          Previous
+        </span>
+      )}
+      <ul>
+        {pages[0] > 1 && <li aria-hidden="true">…</li>}
+        {pages.map((n) => (
+          <li key={n}>
+            <Link
+              className={styles.page}
+              href={href(n)}
+              aria-current={n === page ? 'page' : undefined}
+              aria-label={`Page ${n}`}
             >
-              {page}
-            </PaginationLink>
-          </PaginationItem>
-
-          {hasNextPage && (
-            <PaginationItem>
-              <PaginationLink
-                onClick={() => {
-                  router.push(`/posts/page/${page + 1}`)
-                }}
-              >
-                {page + 1}
-              </PaginationLink>
-            </PaginationItem>
-          )}
-
-          {hasExtraNextPages && (
-            <PaginationItem>
-              <PaginationEllipsis />
-            </PaginationItem>
-          )}
-
-          <PaginationItem>
-            <PaginationNext
-              disabled={!hasNextPage}
-              onClick={() => {
-                router.push(`/posts/page/${page + 1}`)
-              }}
-            />
-          </PaginationItem>
-        </PaginationContent>
-      </PaginationComponent>
-    </div>
+              {n}
+            </Link>
+          </li>
+        ))}
+        {pages[pages.length - 1] < totalPages && <li aria-hidden="true">…</li>}
+      </ul>
+      {page < totalPages ? (
+        <Link className={styles.step} href={href(page + 1)} rel="next">
+          Next
+        </Link>
+      ) : (
+        <span className={styles.step} aria-disabled="true">
+          Next
+        </span>
+      )}
+    </nav>
   )
 }

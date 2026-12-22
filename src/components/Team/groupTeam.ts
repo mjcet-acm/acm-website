@@ -18,6 +18,7 @@ const departments: Record<NonNullable<Team['department']>, string> = {
 export type TeamGroup = { label: string; members: Team[] }
 export type TeamPanel = { id: string; title: string; groups: TeamGroup[] }
 
+const yearOf = (m: Team) => m.academicYear ?? ''
 const byOrder = (a: Team, b: Team) => (a.order ?? 0) - (b.order ?? 0)
 
 // Panels for the team accordion: the newest academic year first, then faculty, then older years.
@@ -26,11 +27,11 @@ export function groupTeam(members: Team[]): TeamPanel[] {
   const sorted = [...members].sort(byOrder)
   const faculty = sorted.filter((m) => m.tier === 'faculty')
   const years = [
-    ...new Set(sorted.filter((m) => m.tier !== 'faculty').map((m) => m.academicYear)),
+    ...new Set(sorted.filter((m) => m.tier !== 'faculty').map(yearOf)),
   ].sort((a, b) => b.localeCompare(a))
 
   const yearPanels = years.map((year): TeamPanel => {
-    const inYear = sorted.filter((m) => m.tier !== 'faculty' && m.academicYear === year)
+    const inYear = sorted.filter((m) => m.tier !== 'faculty' && yearOf(m) === year)
     const team = inYear.filter((m) => m.tier === 'teamMember')
     const groups: TeamGroup[] = [
       { label: 'Governing body', members: inYear.filter((m) => m.tier === 'governingBody') },
@@ -42,7 +43,7 @@ export function groupTeam(members: Team[]): TeamPanel[] {
     ]
     return {
       id: year,
-      title: `${year.replace('-', '–')} team`,
+      title: year ? `${year.replace('-', '–')} team` : 'Team',
       groups: groups.filter((g) => g.members.length > 0),
     }
   })
