@@ -8,7 +8,10 @@ mkdir -p "$(dirname "$STATE")"
 fails=0; alerted=0
 [ -f "$STATE" ] && read -r fails alerted < "$STATE"
 
-body="$(curl -sk --max-time 25 "$URL/api/health?type=readiness" 2>/dev/null || true)"
+# staging's certificate is self-signed until ACM fixes the parent DNS zone; production must verify
+# (the array is never empty: older bash treats an empty array as unset under set -u)
+TLS=(--proto "=https"); case "$URL" in https://staging.*) TLS=(-k) ;; esac
+body="$(curl -s "${TLS[@]}" --max-time 25 "$URL/api/health?type=readiness" 2>/dev/null || true)"
 case "$body" in
   *'"status":"ok"'*'"database":"connected"'*)
     if [ "$alerted" = "1" ]; then
