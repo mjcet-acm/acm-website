@@ -34,11 +34,6 @@
   margin-top: 2rem;
 }
 
-/* .button-light takes --foreground, which turns light in the dark theme. */
-.actions :global(.button-light:not(:hover, :focus-visible)) {
-  color: var(--navy);
-}
-
 /* Land exactly at the end of the hero, under the fixed header's scroll padding. */
 .discover {
   scroll-margin-top: -76px;

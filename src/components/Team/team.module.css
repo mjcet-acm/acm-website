@@ -1,0 +1,36 @@
+.groups {
+  padding-top: 0.5rem;
+}
+
+.groupLabel {
+  margin: 1.5rem 0 0.75rem;
+  color: var(--primary-deep);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-instrument-serif), Georgia, 'Times New Roman', serif;
+  font-size: 1.55rem;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+/* The empty state's heading is an h2 here; size it like the shared h3. */
+div.empty h2 {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  line-height: 1.05;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accordion :global(.team-accordion-panel),
+  .accordion :global(.team-accordion-icon i),
+  .accordion :global(.current-directory-row),
+  .accordion :global(.current-avatar) {
+    transition: none;
+  }
+}

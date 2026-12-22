@@ -5,17 +5,18 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React from 'react'
 import { Search } from '@/search/Component'
-import PageClient from './page.client'
+import { PageHero } from '@/components/PageHero'
 import { CardPostData } from '@/components/Card'
 
 type Args = {
   searchParams: Promise<{
-    q: string
+    q?: string | string[]
   }>
 }
 export default async function Page({ searchParams: searchParamsPromise }: Args) {
-  const { q: query } = await searchParamsPromise
-  let posts: any = { docs: [] }
+  const { q } = await searchParamsPromise
+  const query = typeof q === 'string' ? q.trim() : ''
+  let posts: { docs: unknown[] } = { docs: [] }
 
   if (process.env.DATABASE_URL) {
     try {
@@ -24,6 +25,7 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
         collection: 'search',
         depth: 1,
         limit: 12,
+        overrideAccess: false,
         select: {
           title: true,
           slug: true,
@@ -66,25 +68,23 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
     }
   }
 
+  const results = (posts.docs ?? []) as CardPostData[]
+
   return (
-    <div className="pt-24 pb-24">
-      <PageClient />
-      <div className="container mb-16">
-        <div className="prose dark:prose-invert max-w-none text-center">
-          <h1 className="mb-8 lg:mb-16">Search</h1>
-
-          <div className="max-w-[50rem] mx-auto">
-            <Search />
-          </div>
-        </div>
-      </div>
-
-      {posts.totalDocs > 0 ? (
-        <CollectionArchive posts={posts.docs as CardPostData[]} />
-      ) : (
-        <div className="container">No results found.</div>
-      )}
-    </div>
+    <article>
+      <PageHero title="Search">
+        <Search initialQuery={query} />
+      </PageHero>
+      <section className="section" aria-label="Results">
+        {results.length > 0 ? (
+          <CollectionArchive posts={results} />
+        ) : (
+          <p className="container-wide text-muted-foreground" role="status">
+            {query ? `No posts match “${query}”.` : 'No posts yet.'}
+          </p>
+        )}
+      </section>
+    </article>
   )
 }
 
