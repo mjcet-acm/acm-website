@@ -23,6 +23,14 @@ const getPagesSitemap = unstable_cache(
         loc: `${SITE_URL}/posts`,
         lastmod: dateFallback,
       },
+      {
+        loc: `${SITE_URL}/events`,
+        lastmod: dateFallback,
+      },
+      {
+        loc: `${SITE_URL}/team`,
+        lastmod: dateFallback,
+      },
     ]
 
     if (!process.env.DATABASE_URL) {
@@ -31,6 +39,23 @@ const getPagesSitemap = unstable_cache(
 
     try {
       const payload = await getPayload({ config })
+      const events = await payload.find({
+        collection: 'events',
+        overrideAccess: false,
+        draft: false,
+        depth: 0,
+        limit: 1000,
+        pagination: false,
+        where: {
+          _status: {
+            equals: 'published',
+          },
+        },
+        select: {
+          slug: true,
+          updatedAt: true,
+        },
+      })
       const results = await payload.find({
       collection: 'pages',
       overrideAccess: false,
@@ -60,7 +85,16 @@ const getPagesSitemap = unstable_cache(
             })
         : []
 
-      return [...defaultSitemap, ...sitemap]
+      const eventsSitemap = events.docs
+        .filter((event) => Boolean(event?.slug))
+        .map((event) => ({
+          loc: `${SITE_URL}/events/${event.slug}`,
+          lastmod: event.updatedAt || dateFallback,
+        }))
+
+      // The "events" and "team" pages hold those routes' headings; keep one entry per URL.
+      const all = [...defaultSitemap, ...sitemap, ...eventsSitemap]
+      return [...new Map(all.map((entry) => [entry.loc, entry])).values()]
     } catch {
       return defaultSitemap
     }

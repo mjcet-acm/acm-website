@@ -6,7 +6,7 @@ import { Pagination } from '@/components/Pagination'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React from 'react'
-import PageClient from './page.client'
+import { PageHero } from '@/components/PageHero'
 import { notFound } from 'next/navigation'
 
 export const revalidate = 600
@@ -42,31 +42,26 @@ export default async function Page({ params: paramsPromise }: Args) {
   }
 
   return (
-    <div className="pt-24 pb-24">
-      <PageClient />
-      <div className="container mb-16">
-        <div className="prose dark:prose-invert max-w-none">
-          <h1>Posts</h1>
-        </div>
-      </div>
-
-      <div className="container mb-8">
+    <article>
+      <PageHero title="Posts" />
+      <section className="section">
         <PageRange
+          className="container-wide mb-8"
           collection="posts"
           currentPage={posts.page}
           limit={12}
           totalDocs={posts.totalDocs}
         />
-      </div>
-
-      <CollectionArchive posts={posts.docs} />
-
-      <div className="container">
-        {posts?.page && posts?.totalPages > 1 && (
-          <Pagination page={posts.page} totalPages={posts.totalPages} />
+        {posts.docs.length > 0 ? (
+          <CollectionArchive posts={posts.docs} />
+        ) : (
+          <p className="container-wide text-muted-foreground">No posts yet.</p>
         )}
-      </div>
-    </div>
+        {posts.page && posts.totalPages > 1 && (
+          <Pagination className="container-wide" page={posts.page} totalPages={posts.totalPages} />
+        )}
+      </section>
+    </article>
   )
 }
 
@@ -89,7 +84,7 @@ export async function generateStaticParams() {
       overrideAccess: false,
     })
 
-    const totalPages = Math.ceil(totalDocs / 10)
+    const totalPages = Math.ceil(totalDocs / 12)
 
     const pages: { pageNumber: string }[] = []
 

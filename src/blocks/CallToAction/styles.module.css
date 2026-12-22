@@ -1,4 +1,0 @@
-/* --foreground turns light in the dark theme; the white pill keeps navy text. */
-.light:not(:hover):not(:focus-visible) {
-  color: var(--navy);
-}
