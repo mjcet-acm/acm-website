@@ -21,6 +21,24 @@ export const heading = (value: string, tag: 'h1' | 'h2' | 'h3' | 'h4' = 'h2'): N
   ...block,
 })
 
+export const bold = (value: string) => text(value, 1)
+export const plain = (value: string) => text(value)
+
+export const linkTo = (label: string, url: string, newTab = false): Node => ({
+  type: 'link',
+  fields: { linkType: 'custom', url, newTab },
+  children: [text(label)],
+  ...block,
+  version: 3,
+})
+
+export const inline = (type: 'paragraph' | 'heading', children: Node[], tag?: 'h2'): Node => ({
+  type,
+  ...(tag ? { tag } : { textFormat: 0 }),
+  children,
+  ...block,
+})
+
 // Each line becomes its own line inside one paragraph.
 export const paragraph = (...lines: string[]): Node => ({
   type: 'paragraph',
