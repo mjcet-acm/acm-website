@@ -68,22 +68,50 @@ the photos inside the ACM letters (same tab, first nine show, landscape, 1200 px
 ## 4. How a change reaches the website
 
 ```
-pull request -> CI (typecheck, security audit, build, tests) -> merge to main
-   -> automatic deploy to STAGING -> check it -> run "Deploy" workflow, choose production -> approver clicks Approve
+pull request -> CI (lint, deploy script tests, typecheck + audit + build, integration + browser tests) -> merge to main
+  -> Deploy workflow: CI again on the merged commit -> automatic deploy to STAGING -> check it
+  -> run "Deploy" workflow, choose production -> CI again -> approver clicks Approve -> deploy to PRODUCTION
 ```
 
+- A deploy only happens if CI passes **for that exact commit**. CI runs inside the Deploy workflow, so a push to `main`
+  runs it once, not twice.
 - Staging deploys itself on every merge to `main`. Production deploys only when someone runs the **Deploy** workflow
-  (Actions > Deploy > Run workflow > production) and a required reviewer approves it.
-- A deploy uploads a dated folder under `~/apps/acm-<env>/releases/`, switches the `current` link, and checks
-  `/api/health?type=readiness`. If that check fails it **switches back automatically**.
+  (Actions > Deploy > Run workflow > production) and a required reviewer approves it (after CI has passed).
+- A deploy uploads a dated folder under `~/apps/acm-<env>/releases/`, backs up the database (once the server
+  scripts are updated, see the checklist below), switches the `current` link,
+  and checks `/api/health?type=readiness`. If that check fails it **switches back automatically**. GitHub then confirms
+  the server reports the new release as live and the public site is healthy.
 - Database changes run at start-up from `src/migrations/`. Never hand-edit the production database.
+- Workflow actions are pinned to commit SHAs (version in a comment). Dependabot opens a weekly PR to update them;
+  merge it like any other change.
 
-### Roll back by hand
+### Roll back
+
+Actions > **Rollback** > Run workflow: choose the environment, and leave *release* empty to go back to the newest release
+older than the live one (or paste an id from the log of a Deploy run, e.g. `20261222-101500-abc1234`). Production needs the same
+approval as a deploy, and a rollback never runs at the same time as a deploy.
+
+**A rollback does not undo database migrations.** If the release you are leaving changed the database and the older code
+fails against it, restore the backup taken just before that deploy (section 6).
+
+By hand, if GitHub is unavailable:
 ```
 ssh mjcethosting@d17206.use2.stableserver.net
-ls -1t ~/apps/acm-production/releases          # newest first
-ln -sfn ~/apps/acm-production/releases/<older-id> ~/apps/acm-production/current && touch ~/apps/acm-production/app/tmp/restart.txt
+ls -1 ~/apps/acm-production/releases          # ids sort oldest first
+bash ~/apps/bin/activate-release.sh ~/apps/acm-production <older-id> https://mjcet.acm.org
 ```
+
+### One-time settings (repo admin)
+
+- [x] Branch protection on `main`: pull request required, admins included, no force pushes. Required checks, exactly:
+  `Typecheck, audit and build` and `Integration and end-to-end tests`.
+- [ ] Also require `Lint` and `Deploy script tests` once they pass on `main` (Lint passes after the redesign's lint fix).
+- [x] Secret scanning and push protection on.
+- [x] Unused `OCI_*` secrets deleted.
+- [ ] A second required reviewer on the `production` environment (Settings > Environments > production), and
+  *Deployment branches* limited to `main` there (the workflows also refuse production from other branches).
+- [ ] Install the changed server scripts and add the backup alert address to cron (`deploy/README.md`, "Install or update server scripts").
+- [ ] Off-site backups running on a chapter machine (section 9).
 
 ## 5. Where things live on the server
 
@@ -94,17 +122,20 @@ ln -sfn ~/apps/acm-production/releases/<older-id> ~/apps/acm-production/current 
     releases/   last 5 releases
     shared/     .env (secrets, mode 600), media/ (uploads), logs/, .dbpass
 ~/apps/bin/     deploy-gate.sh, activate-release.sh, backup.sh, healthcheck.sh, backup-gate.sh
-~/backups/production|staging/     nightly database dumps + media archives (14 days)
+~/backups/production|staging/     nightly and pre-deploy database dumps + media archives (14 days)
 ```
 
 Databases (PostgreSQL 13, reached over a unix socket): `mjcethosting_acmprd` and `mjcethosting_acmstg`.
 
 Scheduled jobs (`crontab -l`): backups at 02:17 (staging) and 02:37 (production) UTC; health checks every 5 minutes. A failed
-health check emails `webmaster@` on the second consecutive failure and again on recovery.
+health check emails `webmaster@` on the second consecutive failure and again on recovery. A failed backup emails the
+address given as the second argument of its cron line.
 
 ## 6. Backups and restore
 
-- Nightly `pg_dump` plus a tarball of uploaded media, kept 14 days, each with a checksum file.
+- Nightly `pg_dump` plus a tarball of uploaded media, kept 14 days, each with a checksum file. Every deploy takes one
+  more just before the new release goes live; if it fails, the deploy stops and the old release stays live. To undo a
+  deploy's database changes, restore the dump named in that Deploy run's log (`db dump ok: db-<stamp>.dump`).
 - **Off-site copy:** `deploy/pull-backups.sh` run from a machine the chapter controls (see section 9). Without it, backups
   share a disk with the website.
 - **Tested restore:** a production dump was restored into a scratch schema and matched the live database (70 tables, same
@@ -133,6 +164,11 @@ health check emails `webmaster@` on the second consecutive failure and again on 
   (`deploy/htaccess-canonical.conf`). If the Node app is ever re-registered, re-apply them.
 - **PostgreSQL 13 is end-of-life** and managed by ACM's host; we cannot upgrade it.
 - **The first account created on an empty database becomes owner.** Create it immediately after any fresh deploy.
+- **Staging's certificate is self-signed** until ACM fixes its parent DNS zone. Only checks against staging skip
+  certificate verification; production's is always verified.
+- **Changing `deploy/*.sh` does not change the server.** Server scripts are copied by hand (`deploy/README.md`).
+- **A slow start-up counts as a failed deploy.** The server waits at least 5 minutes for the health check; a migration
+  that takes longer (for example a large data import) is interrupted by the automatic rollback. Keep start-up migrations short.
 
 ## 8. Handing over to a new maintainer
 
@@ -152,6 +188,7 @@ ssh-keygen -t ed25519 -f ~/.ssh/acm_backup_pull -N ""        # then ask the main
 ./deploy/pull-backups.sh ~/acm-backups                       # add to cron or Task Scheduler, daily
 ```
 The key can only read `~/backups/` (enforced by `deploy/backup-gate.sh`); it cannot log in or change anything.
+The script exits with an error if the newest checksum does not match; check its output (or cron mail) now and then.
 
 ## 10. Open items at handover
 
