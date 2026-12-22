@@ -16,6 +16,11 @@
   border-radius: 0.5rem;
 }
 
+.section .placeholder > span {
+  border: 0;
+  padding: 0;
+}
+
 /* Dark theme: logos are usually drawn for light backgrounds, so they sit on a light plate. */
 :global([data-theme='dark']) .section :global(.affiliate-row-logo):has(img) {
   border-radius: 0.5rem;

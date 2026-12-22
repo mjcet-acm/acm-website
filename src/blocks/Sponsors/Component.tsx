@@ -19,7 +19,7 @@ function SponsorMark({ sponsor }: { sponsor: Sponsor }) {
   if (!logo?.url) {
     return (
       <span className={styles.logoPlaceholder}>
-        <ImagePlaceholder label="Your logo" />
+        <ImagePlaceholder label={sponsor.name} />
       </span>
     )
   }

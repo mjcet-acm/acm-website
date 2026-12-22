@@ -20,7 +20,7 @@ Pinned brief: the "website2026" design, ported faithfully and recoloured to ACM 
 - Fixed `.site-header` whose `data-tone` (overlay / dark / light) follows the `data-header-tone` of the section beneath it. It starts as `overlay`, because every page opens on a hero, so the first paint and no-JS view match. Mobile menu below 720px.
 - `.page-hero` dark photo band on inner pages; `.dark-band` navy sections; patterned navy `.site-footer`.
 - Pill `.button`, `.button-light`, `.button-outline-light`; `.text-link`.
-- Sections are Payload blocks in `src/blocks/`; each block keeps its styles beside it. Placeholders use one look: navy tiles labelled "Your logo" or "Replace photo" (`src/blocks/ImagePlaceholder.tsx`) and initials when a person has no photo.
+- Sections are Payload blocks in `src/blocks/`; each block keeps its styles beside it. Placeholders use one look: navy tiles showing the name for a missing logo, or "Replace photo", (`src/blocks/ImagePlaceholder.tsx`) and initials when a person has no photo.
 - Images go through `src/components/Media` at the default quality; `fill` images get a positioned wrapper.
 
 ## Motion

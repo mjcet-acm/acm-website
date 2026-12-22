@@ -33,7 +33,7 @@ export const InitiativesBlock: React.FC<InitiativesBlockProps> = ({ heading, ini
                     imgClassName="object-contain"
                   />
                 ) : (
-                  <ImagePlaceholder className={styles.placeholder} label="Your logo" />
+                  <ImagePlaceholder className={styles.placeholder} label={item.name} />
                 )}
               </div>
               <div className="affiliate-row-copy">

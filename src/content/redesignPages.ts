@@ -5,7 +5,7 @@ import { CHAPTER_EMAIL } from './contact'
 import { bold, heading, inline, linkTo, paragraph, plain, richText } from './lexical'
 
 // First version of the redesigned pages. After seeding, officers edit them in Admin > Pages.
-// Text such as "Sponsor name" or "Add a quote here" is a placeholder; see docs/HANDOVER.md.
+// Names, guests and quotes come from the chapter's own posters and event records.
 
 type PageData = RequiredDataFromCollectionSlug<'pages'>
 type Id = number | undefined
@@ -71,10 +71,12 @@ const home = (photos: Photos): PageData => ({
           discs: [{ name: 'MJCET ACM' }],
         },
         {
-          text: 'has brought together students curious about computing. We host workshops, contests and talks backed by our',
-          highlight: 'sponsors',
-          discsLabel: 'Our sponsors',
-          discs: Array.from({ length: 4 }, () => ({ name: 'Sponsor name' })),
+          text: 'has brought together students curious about computing. We host workshops, contests, talks and other',
+          highlight: 'events',
+          enableLink: true,
+          link: { type: 'custom', url: '/events' },
+          discsLabel: 'Chapter events',
+          discs: [{ name: 'Huntopia' }, { name: 'DesignVerse' }, { name: 'AI Unlocked' }],
         },
         {
           text: ', and run ACM Garage and Hello World among our',
@@ -95,8 +97,8 @@ const home = (photos: Photos): PageData => ({
     },
     {
       blockType: 'sponsors',
-      heading: 'Supported by our sponsors',
-      sponsors: Array.from({ length: 4 }, () => ({ name: 'Sponsor name' })),
+      heading: 'Featured on our event posters',
+      sponsors: [{ name: 'GitHub' }, { name: 'Google Gemini' }, { name: 'SoFi' }],
       note: 'Interested in sponsoring the chapter?',
       enableLink: true,
       link: { type: 'custom', label: 'Get in touch', url: '/contact' },
@@ -111,21 +113,35 @@ const home = (photos: Photos): PageData => ({
           event: 'Hello World',
           year: '2024',
         },
-        ...Array.from({ length: 4 }, () => ({
-          name: 'Speaker name',
-          organisation: 'Organisation',
-          year: 'Year',
-        })),
+        {
+          name: 'Google Student Ambassador',
+          organisation: 'Gemini workshop',
+          event: 'Hello World 4.0',
+          year: '2025',
+        },
+        {
+          name: 'Startup speakers',
+          organisation: 'Entrepreneurial tech tales',
+          event: 'SoFiVerse',
+          year: '2023',
+        },
       ],
     },
     {
       blockType: 'quotes',
-      heading: 'In their words',
-      quotes: Array.from({ length: 2 }, () => ({
-        quote: 'Add a quote here',
-        name: 'Person name',
-        role: 'Role, organisation',
-      })),
+      heading: 'From our posters',
+      quotes: [
+        {
+          quote: 'From syntax to success: discover your career path.',
+          name: 'Hello World 4.0',
+          role: 'Event poster, 2025',
+        },
+        {
+          quote: 'From calculations to creations, AI makes it extraordinary.',
+          name: 'AI Unlocked',
+          role: 'Event poster, 2024',
+        },
+      ],
     },
     {
       blockType: 'cta',
@@ -260,10 +276,14 @@ const initiatives = (photos: Photos): PageData => ({
     },
     {
       blockType: 'initiatives',
-      heading: 'Past projects',
-      initiatives: Array.from({ length: 2 }, () =>
-        initiative('Initiative name', 'Add a short description here'),
-      ),
+      heading: 'Past events',
+      initiatives: [
+        initiative('Huntopia', 'A treasure hunt of puzzles, clues and campus-wide exploration.'),
+        initiative(
+          'DesignVerse',
+          'A design and deploy challenge covering posters, animation and web design.',
+        ),
+      ],
     },
   ],
   meta: meta('Initiatives', 'Programmes run by the ACM Student Chapter at MJCET, Hyderabad.'),

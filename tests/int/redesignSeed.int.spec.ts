@@ -63,7 +63,11 @@ describe('redesign content migration', () => {
     expect(header.navItems).toHaveLength(5)
 
     for (const slug of slugs) {
-      expect(JSON.stringify((await page(slug)).meta)).not.toMatch(/name|here|replace/i)
+      const seeded = await page(slug)
+      expect(JSON.stringify(seeded.meta)).not.toMatch(/name|here|replace/i)
+      expect(JSON.stringify(seeded)).not.toMatch(
+        /(Sponsor|Speaker|Person|Initiative) name|Add a (quote|short)/,
+      )
     }
   }, 120_000)
 
