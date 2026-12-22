@@ -247,6 +247,9 @@ body:has(.hero-home) .site-header {
   mix-blend-mode: screen;
   opacity: 0;
   transition: opacity 900ms ease;
+  /* Keep the band under the fixed header clear so its links stay legible. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 64px, black 150px);
+  mask-image: linear-gradient(to bottom, transparent 64px, black 150px);
 }
 
 .hero-glyphs[data-ready='true'] {
