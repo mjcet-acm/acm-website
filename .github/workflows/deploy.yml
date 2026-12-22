@@ -2,6 +2,7 @@ name: Deploy
 
 # Staging deploys on every push to main. Production is manual and needs approval
 # (configure required reviewers on the "production" environment in GitHub).
+# Both first run the full CI (ci.yml) on the same commit and deploy only if it passes.
 on:
   push:
     branches: [main]
@@ -13,10 +14,6 @@ on:
         options: [staging, production]
         default: staging
 
-concurrency:
-  group: deploy-${{ github.event.inputs.environment || 'staging' }}
-  cancel-in-progress: false
-
 permissions:
   contents: read
 
@@ -25,32 +22,47 @@ env:
   SSH_USER: mjcethosting
 
 jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
   deploy:
     name: Build and deploy
+    needs: ci
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     environment: ${{ github.event.inputs.environment || 'staging' }}
+    # Shared with rollback.yml: one deploy or rollback per environment at a time. On the job, not
+    # the workflow, so CI for a newer commit can run while an older one is still deploying.
+    concurrency:
+      group: deploy-${{ github.event.inputs.environment || 'staging' }}
+      cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Resolve target
         id: target
+        env:
+          ENVN: ${{ github.event.inputs.environment || 'staging' }}
+          URL: ${{ vars.SITE_URL }}
         run: |
-          ENVN="${{ github.event.inputs.environment || 'staging' }}"
           case "$ENVN" in
-            staging)    URL="${{ vars.SITE_URL }}"; DIR=acm-staging ;;
-            production) URL="${{ vars.SITE_URL }}"; DIR=acm-production ;;
+            staging)    DIR=acm-staging ;;
+            production) DIR=acm-production ;;
+            *) echo "unknown environment" >&2; exit 1 ;;
           esac
           [ -n "$URL" ] || { echo "SITE_URL is not set for environment $ENVN" >&2; exit 1; }
-          echo "env=$ENVN" >> "$GITHUB_OUTPUT"
-          echo "url=$URL" >> "$GITHUB_OUTPUT"
-          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
-          echo "id=$(date -u +%Y%m%d-%H%M%S)-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          {
+            echo "env=$ENVN"
+            echo "url=$URL"
+            echo "dir=$DIR"
+            echo "id=$(date -u +%Y%m%d-%H%M%S)-${GITHUB_SHA::7}"
+          } >> "$GITHUB_OUTPUT"
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 11.8.0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22.23.5
           cache: pnpm
@@ -83,25 +95,25 @@ jobs:
           chmod 644 ~/.ssh/known_hosts
 
       - name: Upload release
+        timeout-minutes: 20
+        env:
+          DIR: ${{ steps.target.outputs.dir }}
+          ID: ${{ steps.target.outputs.id }}
         run: |
           rsync -az --delete \
-            -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes" \
-            release/ "${SSH_USER}@${SSH_HOST}:apps/${{ steps.target.outputs.dir }}/releases/${{ steps.target.outputs.id }}/"
+            -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30" \
+            release/ "${SSH_USER}@${SSH_HOST}:apps/${DIR}/releases/${ID}/"
 
-      - name: Activate (health check, automatic rollback)
-        run: |
-          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes \
-            "${SSH_USER}@${SSH_HOST}" "activate ${{ steps.target.outputs.id }}"
-
-      - name: Public smoke test
-        run: |
-          for i in $(seq 1 12); do
-            code=$(curl -sk -o /dev/null -w '%{http_code}' --max-time 20 "${{ steps.target.outputs.url }}/api/health?type=readiness" || true)
-            [ "$code" = "200" ] && { echo "healthy"; exit 0; }
-            sleep 5
-          done
-          echo "site not healthy after deploy" >&2
-          exit 1
+      # Backs up the database first (new server scripts), switches, health-checks and rolls back
+      # automatically on the server; then checks the server reports this release as live and the
+      # public site is healthy. The server keeps going if this step is cancelled.
+      - name: Activate and verify
+        timeout-minutes: 60
+        env:
+          ENVN: ${{ steps.target.outputs.env }}
+          ID: ${{ steps.target.outputs.id }}
+          URL: ${{ steps.target.outputs.url }}
+        run: bash deploy/ci-release.sh activate "$ENVN" "$ID" "$URL"
 
       - name: Remove key
         if: always()

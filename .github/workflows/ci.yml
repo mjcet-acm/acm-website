@@ -1,12 +1,14 @@
 name: CI
 
+# Pull requests run this directly. Pushes to main and production deploys run it through
+# deploy.yml (workflow_call), so a deploy only happens for a commit whose CI passed.
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_call:
 
+# Cancel superseded pull request runs only; a run called by a deploy has its own group.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 permissions:
@@ -16,16 +18,42 @@ env:
   NEXT_TELEMETRY_DISABLED: '1'
 
 jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11.8.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.23.5
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # fails on errors only; warnings are reported but do not fail the job
+      - run: pnpm run lint
+
+  deploy-scripts:
+    name: Deploy script tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: shellcheck --severity=warning deploy/*.sh tests/deploy/*.sh
+      - run: bash tests/deploy/run.sh
+
   check:
     name: Typecheck, audit and build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
         with:
           version: 11.8.0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22.23.5
           cache: pnpm
@@ -58,11 +86,11 @@ jobs:
       PAYLOAD_SECRET: ci-test-secret
       NEXT_PUBLIC_SERVER_URL: http://localhost:3000
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
         with:
           version: 11.8.0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22.23.5
           cache: pnpm
@@ -96,7 +124,7 @@ jobs:
 
       - name: Upload Playwright report
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: playwright-report

@@ -1,0 +1,74 @@
+name: Rollback
+
+# Switches an environment back to a release that is still on the server (the server keeps the
+# last 5). It only changes which code runs: it does NOT undo database migrations. If the release
+# being rolled back ran a migration, the older code meets the newer database schema; when that
+# breaks the site, restore the backup taken just before that deploy (see docs/HANDOVER.md section 6).
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Which site to roll back
+        type: choice
+        options: [staging, production]
+        default: staging
+      release:
+        description: Release id to activate, e.g. 20261222-101500-abc1234 (empty = the release before the live one)
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  SSH_HOST: d17206.use2.stableserver.net
+  SSH_USER: mjcethosting
+
+jobs:
+  rollback:
+    name: Roll back
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    environment: ${{ inputs.environment }}
+    # Same group as deploy.yml: never overlaps a deploy or another rollback of this environment.
+    concurrency:
+      group: deploy-${{ inputs.environment }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Configure SSH
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOST: ${{ vars.SSH_KNOWN_HOST }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOST" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Choose release
+        id: target
+        timeout-minutes: 5
+        env:
+          REQUESTED: ${{ inputs.release }}
+        run: |
+          id="$(bash deploy/ci-release.sh rollback-target "$REQUESTED")"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "Rolling back to $id. Database migrations are NOT undone." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Activate and verify
+        timeout-minutes: 60
+        env:
+          ENVN: ${{ inputs.environment }}
+          ID: ${{ steps.target.outputs.id }}
+          URL: ${{ vars.SITE_URL }}
+        run: |
+          [ -n "$URL" ] || { echo "SITE_URL is not set for environment $ENVN" >&2; exit 1; }
+          bash deploy/ci-release.sh activate "$ENVN" "$ID" "$URL"
+
+      - name: Remove key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
