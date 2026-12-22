@@ -18,10 +18,18 @@ mkdir -p "$STUBS"
 stub() { printf '#!/usr/bin/env bash\n%s\n' "$2" > "$STUBS/$1"; chmod +x "$STUBS/$1"; }
 export PATH="$STUBS:$PATH"
 stub sleep ':'
-# public check (-w) answers by flag file; the server-side readiness check answers by the live release
+# public check (-w) answers by flag file. The server-side readiness check is answered by the app
+# process (fake pid 100 in \$STUB_PROC), which like LiteSpeed moves to the live release only after
+# \$STUB_PROC/lag further requests (default 0: the first request after a switch restarts it).
 stub curl "echo \"\$*\" >> '$T/curl.args'
 case \" \$* \" in *' -w '*) [ -f '$T/public-down' ] && echo 503 || echo 200; exit 0 ;; esac
-[ -f \"\$STUB_BASE/current/healthy\" ] && echo '{\"status\":\"ok\",\"type\":\"readiness\",\"database\":\"connected\"}'
+P=\"\$STUB_PROC\"; want=\"\$(readlink -f \"\$STUB_BASE/current\")\"
+if [ \"\$want\" != \"\$(readlink -f \"\$P/100/cwd\" 2>/dev/null)\" ]; then
+  n=\$(( \$(cat \"\$P/pending\" 2>/dev/null || echo 0) + 1 ))
+  if [ \"\$n\" -gt \"\$(cat \"\$P/lag\" 2>/dev/null || echo 0)\" ]; then mkdir -p \"\$P/100\"; ln -sfn \"\$want\" \"\$P/100/cwd\"; n=0; fi
+  echo \"\$n\" > \"\$P/pending\"
+fi
+[ -f \"\$P/100/cwd/healthy\" ] && echo '{\"status\":\"ok\",\"type\":\"readiness\",\"database\":\"connected\"}'
 exit 0"
 
 ID1=20261201-100000-aaaaaaa
@@ -67,6 +75,11 @@ new_site() {
   export STUB_BASE="$BASE"
   mkdir -p "$BASE/releases" "$BASE/app"
   rm -f "$T/backup.calls" "$T/backup-fails" "$T/curl.args"
+  # fake process table: our shell, an unrelated process and the OTHER environment's app, which must be ignored
+  export STUB_PROC="$T/$1-proc" PROC_ROOT="$T/$1-proc"
+  mkdir -p "$STUB_PROC/self" "$STUB_PROC/200" "$STUB_PROC/300" "$T/$1/apps/acm-production/releases/$ID1"
+  ln -s / "$STUB_PROC/self/cwd"; ln -s / "$STUB_PROC/200/cwd"
+  ln -s "$T/$1/apps/acm-production/releases/$ID1" "$STUB_PROC/300/cwd"
 }
 n=0
 mkrel() { # mkrel <id> [healthy]
@@ -117,6 +130,25 @@ activate 20261202-100000-r2 3; r=$?
 check "prune: rollback to an old release succeeds" rc $r 0
 check "prune: keeps the newest 3, the live and the previous release" \
   test "$(ls "$BASE/releases" | tr '\n' ' ')" = "20261202-100000-r2 20261206-100000-r6 20261207-100000-r7 20261208-100000-r8 "
+
+new_site d
+mkrel $ID1 healthy; mkrel $ID2 healthy; mkrel $ID3
+ln -s "$BASE/releases/$ID1" "$BASE/current"
+mkdir -p "$STUB_PROC/100"; ln -s "$BASE/releases/$ID1" "$STUB_PROC/100/cwd"
+echo 2 > "$STUB_PROC/lag"
+activate $ID2; r=$?
+check "restart lag: answers from the old process are ignored until the new one runs" \
+  bash -c "[ $r -eq 0 ] && [ \$(grep -c readiness '$T/curl.args') -ge 4 ]"
+check "restart lag: new release is live" live $ID2
+echo 999999 > "$STUB_PROC/lag"
+activate $ID3; r=$?
+check "restart lag: old process answering for a release that never starts fails" rc $r 1
+check "restart lag: ... and is rolled back" live $ID2
+check "restart lag: ... and says why" has "$T/act.out" "never ran only from $ID3"
+check "restart lag: rollback is verified on the restored release" has "$T/act.out" "rollback healthy"
+PROC_ROOT="$T/no-proc" activate $ID3; r=$?
+check "unreadable process table refuses to activate" bash -c "[ $r -eq 5 ] && ! grep -q '$ID3' '$T/backup.calls' 2>/dev/null"
+check "unreadable process table leaves the live release" live $ID2
 
 echo "# backup.sh"
 BH="$T/backup-home"
