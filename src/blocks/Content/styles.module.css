@@ -1,0 +1,35 @@
+.intro h2,
+.intro h3 {
+  margin: 0;
+  font-family: var(--font-instrument-serif), Georgia, 'Times New Roman', serif;
+  font-size: clamp(2.5rem, 5vw, 4.6rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.intro strong {
+  color: var(--primary);
+  font-weight: inherit;
+}
+
+.intro p {
+  max-width: 700px;
+  margin: 1.5rem auto 0;
+  color: var(--muted-foreground);
+  font-size: clamp(1.05rem, 1.8vw, 1.2rem);
+  line-height: 1.7;
+}
+
+.intro p:first-child {
+  margin-top: 0;
+}
+
+.cards {
+  background: var(--card);
+}
+
+.cards :global(.about-card-header h2) {
+  text-wrap: balance;
+}
