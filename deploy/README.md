@@ -7,7 +7,7 @@ Actions jobs that deploy to it. Tests: `bash tests/deploy/run.sh` (stubs only, n
 | --- | --- | --- |
 | `app.cjs` | server, `apps/<env>/app/` | Launcher used by LiteSpeed's `lsnode`. Loads `shared/.env`, starts `current/server.js`, or serves a 503 holding page if no release exists. |
 | `deploy-gate.sh` | server, `~/apps/bin/` | SSH forced command for the CI keys. Allows only: rsync into `releases/<id>/`, `activate <id>`, `status`. |
-| `activate-release.sh` | server, `~/apps/bin/` | Backs up the database, switches the `current` symlink, health-checks (up to 5 minutes or more), rolls back automatically, prunes old releases. One activation at a time per environment (lock file). |
+| `activate-release.sh` | server, `~/apps/bin/` | Backs up the database, switches the `current` symlink, health-checks (up to 5 minutes or more), counting a healthy answer only once every app process of that environment runs from the new release (`/proc/<pid>/cwd`; LiteSpeed restarts lazily, so the old process answers first), rolls back automatically, prunes old releases. One activation at a time per environment (lock file). |
 | `backup.sh` | server cron (02:17 / 02:37) and before each activation | `pg_dump` + media tarball, verified, checksummed, 14 day retention. Emails the address given as its 2nd argument on failure. |
 | `healthcheck.sh` | server cron, every 5 min | Emails on 2 consecutive failures and on recovery. |
 | `backup-gate.sh` | server, `~/apps/bin/` | Forced command for the off-site backup key: read-only rsync of `~/backups/`. |
