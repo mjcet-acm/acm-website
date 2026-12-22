@@ -1,13 +1,149 @@
+import configPromise from '@payload-config'
+import Link from 'next/link'
+import { getPayload } from 'payload'
 import React from 'react'
 
-import type { EventStripBlock as EventStripBlockProps } from '@/payload-types'
+import type { Event, EventStripBlock as EventStripBlockProps } from '@/payload-types'
 
-// Stub: heading and intro only. The finished component lists events from the Events collection.
-export const EventStripBlock: React.FC<EventStripBlockProps> = ({ heading, intro }) => (
-  <section className="section">
-    <div className="container-wide section-heading-row">
-      <h2>{heading}</h2>
-      {intro && <p>{intro}</p>}
-    </div>
-  </section>
-)
+import { Media } from '@/components/Media'
+import { PauseOffscreen } from '@/heros/Home/PauseOffscreen'
+
+import { selectStripEvents } from './selectEvents'
+import styles from './Component.module.css'
+
+type Tile = {
+  key: string
+  href?: string
+  media?: Event['bannerImage']
+  eyebrow: string
+  title: string
+  description: string
+}
+
+// Enough tiles in each half of the moving track to cover a wide screen.
+const minTilesPerHalf = 8
+const secondsPerTile = 7
+
+const formatDate = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'Asia/Kolkata',
+})
+
+// Shown only while no event is published; nothing is written to the Events collection.
+const placeholderTiles: Tile[] = Array.from({ length: 4 }, (_, i) => ({
+  key: `placeholder-${i}`,
+  eyebrow: '[Date]',
+  title: '[Event name]',
+  description: 'Publish an event in Admin > Events to replace this card.',
+}))
+
+async function findTiles(show: EventStripBlockProps['show']): Promise<Tile[]> {
+  if (!process.env.DATABASE_URL) return []
+  try {
+    const payload = await getPayload({ config: configPromise })
+    const { docs } = await payload.find({
+      collection: 'events',
+      depth: 1,
+      draft: false,
+      limit: 50,
+      overrideAccess: false,
+      pagination: false,
+      sort: '-startDate',
+      where: { _status: { equals: 'published' } },
+      select: {
+        title: true,
+        slug: true,
+        startDate: true,
+        endDate: true,
+        summary: true,
+        bannerImage: true,
+      },
+    })
+    return selectStripEvents(docs, show).map(({ event, upcoming }) => ({
+      key: String(event.id),
+      href: `/events/${event.slug}`,
+      media: event.bannerImage,
+      // Date only: past events without a known start time are stored at midnight.
+      eyebrow: `${upcoming ? 'Upcoming · ' : ''}${formatDate.format(new Date(event.startDate))}`,
+      title: event.title,
+      description: event.summary,
+    }))
+  } catch (error) {
+    console.warn('[EventStripBlock] Failed to fetch events:', error)
+    return []
+  }
+}
+
+function EventTile({ tile, duplicate = false }: { tile: Tile; duplicate?: boolean }) {
+  const content = (
+    <>
+      {tile.media && typeof tile.media === 'object' ? (
+        <Media
+          resource={tile.media}
+          htmlElement={null}
+          fill
+          size="(max-width: 760px) 82vw, 390px"
+          imgClassName="object-cover"
+        />
+      ) : (
+        <span className={styles.placeholder} aria-hidden="true">
+          Event photo
+        </span>
+      )}
+      <div className={`event-caption ${styles.caption}`}>
+        <p>{tile.eyebrow}</p>
+        <h3>{tile.title}</h3>
+        <span>{tile.description}</span>
+      </div>
+    </>
+  )
+
+  return tile.href ? (
+    <Link className="photo-tile" href={tile.href} tabIndex={duplicate ? -1 : undefined}>
+      {content}
+    </Link>
+  ) : (
+    <figure className="photo-tile">{content}</figure>
+  )
+}
+
+// A moving strip of published events, or placeholder cards while there are none.
+export const EventStripBlock: React.FC<EventStripBlockProps & { id?: string }> = async ({
+  heading,
+  intro,
+  show,
+}) => {
+  const found = await findTiles(show)
+  const tiles = found.length ? found : placeholderTiles
+  // The track moves by half its width, so it holds an even number of identical sequences.
+  const halves = Math.ceil(minTilesPerHalf / tiles.length)
+  const sequences = halves * 2
+
+  return (
+    <section className={`section ${styles.strip}`}>
+      <PauseOffscreen />
+      <div className="container-wide section-heading-row">
+        <div>
+          <h2>{heading}</h2>
+        </div>
+        {intro && <p>{intro}</p>}
+      </div>
+      <div className="photo-strip">
+        <div
+          className="photo-track"
+          style={{ animationDuration: `${halves * tiles.length * secondsPerTile}s` }}
+        >
+          {Array.from({ length: sequences }, (_, copy) => (
+            <div className="photo-sequence" aria-hidden={copy > 0 || undefined} key={copy}>
+              {tiles.map((tile) => (
+                <EventTile tile={tile} duplicate={copy > 0} key={tile.key} />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}

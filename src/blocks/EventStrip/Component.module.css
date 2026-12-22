@@ -1,0 +1,30 @@
+.strip[data-paused] :global(.photo-track) {
+  animation-play-state: paused;
+}
+
+/* Long summaries stay within the photo. */
+.caption > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+/* Stands in for the event photo on placeholder cards. */
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: start end;
+  padding: 1.1rem 1.25rem;
+  background:
+    radial-gradient(circle at 78% 18%, rgb(26 109 255 / 0.45), transparent 55%),
+    linear-gradient(150deg, var(--navy), var(--navy-deep));
+  color: rgb(255 255 255 / 0.72);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.66rem;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
