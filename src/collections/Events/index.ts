@@ -65,7 +65,7 @@ export const Events: CollectionConfig<'events'> = {
           options: [
             { label: 'Workshop', value: 'workshop' },
             { label: 'Hackathon', value: 'hackathon' },
-            { label: 'Coding Contest', value: 'contest' },
+            { label: 'Contest', value: 'contest' },
             { label: 'Tech Talk / Webinar', value: 'webinar' },
             { label: 'Flagship Symposium', value: 'symposium' },
           ],

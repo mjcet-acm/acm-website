@@ -16,6 +16,8 @@ import { PayloadRedirects } from '@/components/PayloadRedirects'
 import RichText from '@/components/RichText'
 import { getGoogleCalendarUrl } from '@/utilities/calendar'
 import { eventEnd, hasEventStarted, isEventOver } from '@/utilities/eventStatus'
+import { getImageURL } from '@/utilities/generateMeta'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getServerSideURL } from '@/utilities/getURL'
 
 import styles from './page.module.css'
@@ -93,10 +95,11 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   return {
     title: `${event.title} | MJCET ACM Student Chapter`,
     description: event.summary,
-    openGraph: {
+    openGraph: mergeOpenGraph({
       title: event.title,
       description: event.summary,
-    },
+      images: [{ url: getImageURL(event.bannerImage) }],
+    }),
   }
 }
 

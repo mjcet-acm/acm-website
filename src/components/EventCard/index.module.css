@@ -2,12 +2,14 @@
   position: relative;
 }
 
-/* Posters are often portrait or square; a taller frame crops less of them. */
-.media {
+/* Posters come in every shape and carry text, so they show whole on a navy frame. */
+.card .media {
   aspect-ratio: 4 / 3;
+  background: var(--navy-deep);
 }
 
-.media img {
+.card .media img {
+  object-fit: contain;
   transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 

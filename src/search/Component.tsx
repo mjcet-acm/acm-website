@@ -28,7 +28,7 @@ export const Search: React.FC<{ initialQuery?: string }> = ({ initialQuery = '' 
       }}
     >
       <label htmlFor="search" className="sr-only">
-        Search posts
+        Search events and posts
       </label>
       <input
         id="search"
@@ -39,7 +39,7 @@ export const Search: React.FC<{ initialQuery?: string }> = ({ initialQuery = '' 
         onChange={(event) => {
           setValue(event.target.value)
         }}
-        placeholder="Search posts…"
+        placeholder="Search events and posts…"
         autoComplete="off"
       />
       <button type="submit" className="sr-only">

@@ -136,7 +136,11 @@ export function ThesisStack({
                 {item.src ? (
                   <Image src={item.src} alt="" fill sizes="96px" />
                 ) : (
-                  <span className="grid h-full place-items-center font-sans text-[0.36em] font-semibold tracking-normal text-[var(--navy)]">
+                  <span
+                    className="grid h-full place-items-center font-sans text-[0.36em] font-semibold tracking-normal text-[var(--navy)]"
+                    // The disc on the left covers 40% of this one.
+                    style={slot > 0 ? { paddingLeft: '36%' } : undefined}
+                  >
                     {initials(item.name)}
                   </span>
                 )}

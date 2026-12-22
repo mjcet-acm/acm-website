@@ -2,6 +2,13 @@
   background: var(--card);
 }
 
+/* Four cards make two even rows instead of leaving one alone. */
+@media (min-width: 821px) {
+  .grid:has(> li:nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .grid > li {
   display: grid;
 }
