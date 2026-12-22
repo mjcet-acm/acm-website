@@ -28,6 +28,18 @@ test.describe('Redesigned public site', () => {
     }
   })
 
+  test('search finds a published event', async ({ page }) => {
+    const payload = await getPayload({ config })
+    const { docs } = await payload.find({
+      collection: 'events',
+      where: { _status: { equals: 'published' } },
+      limit: 1,
+    })
+    test.skip(!docs[0], 'no published event in this database')
+    await page.goto(`${base}/search?q=${encodeURIComponent(docs[0].title)}`)
+    await expect(page.getByRole('link', { name: docs[0].title, exact: true })).toBeVisible()
+  })
+
   test('the mobile menu opens, closes with Escape and lists the main pages', async ({
     browser,
   }) => {

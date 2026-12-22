@@ -79,19 +79,21 @@ async function findTiles(show: EventStripBlockProps['show']): Promise<Tile[]> {
 function EventTile({ tile, duplicate = false }: { tile: Tile; duplicate?: boolean }) {
   const content = (
     <>
-      {tile.media && typeof tile.media === 'object' ? (
-        <Media
-          resource={tile.media}
-          htmlElement={null}
-          fill
-          size="(max-width: 760px) 82vw, 390px"
-          imgClassName="object-cover"
-        />
-      ) : (
-        <span className={styles.placeholder} aria-hidden="true">
-          Event photo
-        </span>
-      )}
+      <div className={styles.media}>
+        {tile.media && typeof tile.media === 'object' ? (
+          <Media
+            resource={tile.media}
+            htmlElement={null}
+            fill
+            size="(max-width: 760px) 82vw, 390px"
+            imgClassName="object-contain"
+          />
+        ) : (
+          <span className={styles.placeholder} aria-hidden="true">
+            Event photo
+          </span>
+        )}
+      </div>
       <div className={`event-caption ${styles.caption}`}>
         <p>{tile.eyebrow}</p>
         <h3>{tile.title}</h3>

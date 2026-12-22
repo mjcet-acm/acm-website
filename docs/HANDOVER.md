@@ -52,7 +52,7 @@ blue tile. "Replace photo" appears if a photo is removed from the About page's m
 | What is there now | Where to edit it | Image size |
 | --- | --- | --- |
 | GitHub, Google Gemini and SoFi, as named on event posters (not confirmed sponsors) | Home > Sponsors | One-colour logo, transparent, about 600 px wide |
-| Initials on the logo stacks in the large sentence | Home > Thesis sentence > each part > Logo stack | Square, 200 × 200 px or more |
+| Posters, a chapter photo and initials on the logo stacks in the large sentence | Home > Thesis sentence > each part > Logo stack | Square, 200 × 200 px or more |
 | One named guest and two unnamed ones, without photos | Home > Speakers | Square portrait, 400 × 400 px or more |
 | Two poster taglines | Home > Quotes | none |
 | "Join the mailing list" and "Join the community chat" buttons, which point to the Contact page | Home > Hero links, and Home > Call to Action | none |

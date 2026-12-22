@@ -2,7 +2,30 @@
   animation-play-state: paused;
 }
 
-/* Long summaries stay within the photo. */
+/* Posters carry their own text, so they show whole with the caption below, not on top. */
+.strip :global(.photo-tile) {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: auto;
+  background: var(--navy);
+}
+
+.strip :global(.photo-tile)::after {
+  content: none;
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--navy-deep);
+}
+
+.strip .caption {
+  position: static;
+}
+
+/* Long summaries are cut after three lines. */
 .caption > span {
   display: -webkit-box;
   overflow: hidden;

@@ -12,7 +12,7 @@ import styles from './index.module.css'
 export const eventTypeLabels: Record<Event['eventType'], string> = {
   workshop: 'Workshop',
   hackathon: 'Hackathon',
-  contest: 'Coding contest',
+  contest: 'Contest',
   webinar: 'Tech talk',
   symposium: 'Symposium',
 }

@@ -242,4 +242,8 @@ const pagePhotos: [string, string][] = [
   ['chapter-ethnic-6', 'Chapter members with roses, one speaking into a microphone'],
   ['chapter-hello-world', 'A presenter pointing at a slide during a chapter session'],
   ['chapter-award', 'Students presenting a memento in a seminar hall'],
+  ['event-huntopia', 'Poster for Huntopia'],
+  ['event-designverse', 'Poster for DesignVerse'],
+  ['event-ai-unlocked', 'Poster for AI Unlocked'],
+  ['event-hello-world-4', 'Poster for Hello World 4.0'],
 ]

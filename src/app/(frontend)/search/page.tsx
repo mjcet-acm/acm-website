@@ -7,6 +7,8 @@ import React from 'react'
 import { Search } from '@/search/Component'
 import { PageHero } from '@/components/PageHero'
 import { CardPostData } from '@/components/Card'
+import { EventCard } from '@/components/EventCard'
+import type { Event } from '@/payload-types'
 
 type Args = {
   searchParams: Promise<{
@@ -17,10 +19,34 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
   const { q } = await searchParamsPromise
   const query = typeof q === 'string' ? q.trim() : ''
   let posts: { docs: unknown[] } = { docs: [] }
+  let events: Event[] = []
 
   if (process.env.DATABASE_URL) {
     try {
       const payload = await getPayload({ config: configPromise })
+      if (query) {
+        const found = await payload.find({
+          collection: 'events',
+          depth: 1,
+          limit: 12,
+          overrideAccess: false,
+          pagination: false,
+          sort: '-startDate',
+          where: {
+            and: [
+              { _status: { equals: 'published' } },
+              {
+                or: [
+                  { title: { like: query } },
+                  { summary: { like: query } },
+                  { venue: { like: query } },
+                ],
+              },
+            ],
+          },
+        })
+        events = found.docs
+      }
       posts = await payload.find({
         collection: 'search',
         depth: 1,
@@ -76,11 +102,21 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
         <Search initialQuery={query} />
       </PageHero>
       <section className="section" aria-label="Results">
-        {results.length > 0 ? (
-          <CollectionArchive posts={results} />
-        ) : (
+        {events.length > 0 && (
+          <div className="container-wide">
+            <h2 className="sr-only">Events</h2>
+            <div className="about-card-grid">
+              {events.map((event) => (
+                <EventCard key={event.id} event={event} />
+              ))}
+            </div>
+          </div>
+        )}
+        {events.length > 0 && results.length > 0 && <div className="mt-14" />}
+        {results.length > 0 && <CollectionArchive posts={results} />}
+        {!events.length && !results.length && (
           <p className="container-wide text-muted-foreground" role="status">
-            {query ? `No posts match “${query}”.` : 'No posts yet.'}
+            {query ? `Nothing matches “${query}”.` : 'Type to search events and posts.'}
           </p>
         )}
       </section>

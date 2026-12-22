@@ -68,7 +68,7 @@ const home = (photos: Photos): PageData => ({
           enableLink: true,
           link: { type: 'custom', url: '/about' },
           discsLabel: 'About the chapter',
-          discs: [{ name: 'MJCET ACM' }],
+          discs: [{ name: 'MJCET ACM', logo: photos['chapter-ethnic-1'] }],
         },
         {
           text: 'has brought together students curious about computing. We host workshops, contests, talks and other',
@@ -76,7 +76,11 @@ const home = (photos: Photos): PageData => ({
           enableLink: true,
           link: { type: 'custom', url: '/events' },
           discsLabel: 'Chapter events',
-          discs: [{ name: 'Huntopia' }, { name: 'DesignVerse' }, { name: 'AI Unlocked' }],
+          discs: [
+            { name: 'Huntopia', logo: photos['event-huntopia'] },
+            { name: 'DesignVerse', logo: photos['event-designverse'] },
+            { name: 'AI Unlocked', logo: photos['event-ai-unlocked'] },
+          ],
         },
         {
           text: ', and run ACM Garage and Hello World among our',
@@ -84,7 +88,7 @@ const home = (photos: Photos): PageData => ({
           enableLink: true,
           link: { type: 'custom', url: '/initiatives' },
           discsLabel: 'Chapter initiatives',
-          discs: [{ name: 'ACM Garage' }, { name: 'Hello World' }],
+          discs: [{ name: 'ACM Garage' }, { name: 'Hello World', logo: photos['event-hello-world-4'] }],
         },
         { text: '.' },
       ],

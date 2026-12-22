@@ -16,6 +16,10 @@
   background: var(--background);
 }
 
+.form textarea {
+  min-height: 9rem;
+}
+
 .form :global(.required) {
   color: var(--primary);
 }
