@@ -29,7 +29,6 @@ export const InitiativesBlock: React.FC<InitiativesBlockProps> = ({ heading, ini
                     resource={logo}
                     alt={`${item.name} logo`}
                     fill
-                    pictureClassName="absolute inset-0"
                     size="(max-width: 760px) 180px, 220px"
                     imgClassName="object-contain"
                   />

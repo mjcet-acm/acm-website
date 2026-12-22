@@ -5,7 +5,7 @@ import { PageHero } from '@/components/PageHero'
 
 export default function NotFound() {
   return (
-    <PageHero title="Page not found">
+    <PageHero title="Page not found" lazyFallback>
       <p className="page-hero-description">
         The link may be old, or the page may have moved.
       </p>

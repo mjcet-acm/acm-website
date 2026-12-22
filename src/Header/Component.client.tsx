@@ -13,7 +13,8 @@ type HeaderTone = 'overlay' | 'dark' | 'light'
 // tone of whichever section sits under its midline, and is light elsewhere.
 export const HeaderClient: React.FC<{ items: NavItem[] }> = ({ items }) => {
   const headerRef = useRef<HTMLElement>(null)
-  const [tone, setTone] = useState<HeaderTone>('light')
+  // Every page opens on an overlay hero, so the first paint matches it before scripts run.
+  const [tone, setTone] = useState<HeaderTone>('overlay')
   const pathname = usePathname()
 
   useEffect(() => {

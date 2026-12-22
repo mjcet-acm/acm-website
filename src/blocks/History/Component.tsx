@@ -26,7 +26,6 @@ export const HistoryBlock: React.FC<HistoryBlockProps> = ({
               htmlElement={null}
               resource={media}
               fill
-              pictureClassName="absolute inset-0"
               size="(max-width: 1220px) 100vw, 1180px"
             />
           ) : (
@@ -56,7 +55,6 @@ export const HistoryBlock: React.FC<HistoryBlockProps> = ({
                         htmlElement={null}
                         resource={image}
                         fill
-                        pictureClassName="absolute inset-0"
                         size="(max-width: 760px) 100vw, 360px"
                       />
                     </div>

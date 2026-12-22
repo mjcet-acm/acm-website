@@ -32,7 +32,6 @@ function Member({ member, index, Name }: { member: Team; index: number; Name: 'h
             htmlElement={null}
             alt=""
             fill
-            pictureClassName="absolute inset-0"
             imgClassName="object-cover"
             size="76px"
           />

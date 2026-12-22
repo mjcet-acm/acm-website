@@ -60,7 +60,6 @@ export const ContentBlock: React.FC<ContentBlockProps> = (props) => {
                         htmlElement={null}
                         resource={media}
                         fill
-                        pictureClassName="absolute inset-0"
                         size="(max-width: 760px) 100vw, (max-width: 980px) 50vw, 380px"
                       />
                     ) : (

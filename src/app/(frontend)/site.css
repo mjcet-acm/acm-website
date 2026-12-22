@@ -247,6 +247,10 @@ body:has(.hero-home) .site-header {
   mix-blend-mode: screen;
   opacity: 0;
   transition: opacity 900ms ease;
+  /* Keep the band under the fixed header clear so its links stay legible. */
+  --glyph-clear: calc(var(--admin-bar-height, 0px) + 64px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent var(--glyph-clear), black calc(var(--glyph-clear) + 86px));
+  mask-image: linear-gradient(to bottom, transparent var(--glyph-clear), black calc(var(--glyph-clear) + 86px));
 }
 
 .hero-glyphs[data-ready='true'] {
@@ -1266,12 +1270,6 @@ body:has(.hero-home) .site-header {
   text-wrap: balance;
 }
 
-@media (min-width: 1000px) {
-  .page-hero-description {
-    white-space: nowrap;
-  }
-}
-
 .page-intro h2 {
   font-size: clamp(2.15rem, 4.4vw, 4rem);
   line-height: 1.12;
@@ -2241,6 +2239,7 @@ body:has(.hero-home) .site-header {
   html {
     scroll-behavior: auto;
   }
+  *,
   *::before,
   *::after {
     animation-duration: 0.001ms !important;

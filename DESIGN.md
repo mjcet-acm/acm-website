@@ -17,9 +17,11 @@ Pinned brief: the "website2026" design, ported faithfully and recoloured to ACM 
 
 ## Layout and components (`src/app/(frontend)/site.css`)
 - `.container-wide`: min(1180px, 100% - 40px). `.section`: clamp(3.5rem, 6vw, 5.25rem) block padding.
-- Fixed `.site-header` whose `data-tone` (overlay / dark / light) follows the `data-header-tone` of the section beneath it; mobile menu below 720px.
+- Fixed `.site-header` whose `data-tone` (overlay / dark / light) follows the `data-header-tone` of the section beneath it. It starts as `overlay`, because every page opens on a hero, so the first paint and no-JS view match. Mobile menu below 720px.
 - `.page-hero` dark photo band on inner pages; `.dark-band` navy sections; patterned navy `.site-footer`.
 - Pill `.button`, `.button-light`, `.button-outline-light`; `.text-link`.
+- Sections are Payload blocks in `src/blocks/`; each block keeps its styles beside it. Placeholders use one look: navy tiles labelled "Your logo" or "Replace photo" (`src/blocks/ImagePlaceholder.tsx`) and initials when a person has no photo.
+- Images go through `src/components/Media` at the default quality; `fill` images get a positioned wrapper.
 
 ## Motion
-One authored moment: the home hero (photo-filled ACM letters, WebGL glyphs). Everything else is small hover/reveal transitions. `prefers-reduced-motion` collapses animation; marquee and hero pause off screen.
+One authored moment: the home hero (photo-filled ACM letters, WebGL glyphs). The glyphs fade out under the header so its links stay legible; without WebGL the plain photo shows. Everything else is small hover/reveal transitions. `prefers-reduced-motion` stops animation (one still photo per letter, a scrollable event strip); the marquee and hero pause off screen and in hidden tabs.

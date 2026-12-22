@@ -11,11 +11,14 @@ export function PageHero({
   title,
   description,
   media,
+  lazyFallback,
   children,
 }: {
   title?: string | null
   description?: string | null
   media?: MediaType | number | null
+  // The 404 tree ships inside every page's payload; a lazy image keeps React from preloading it everywhere.
+  lazyFallback?: boolean
   children?: React.ReactNode
 }) {
   return (
@@ -33,7 +36,7 @@ export function PageHero({
           srcSet="/hero/banner-800.webp 800w, /hero/banner.webp 1600w"
           sizes="100vw"
           alt=""
-          fetchPriority="high"
+          loading={lazyFallback ? 'lazy' : undefined}
         />
       )}
       <div className="page-hero-shade" />

@@ -46,7 +46,8 @@ ones. Nobody needs a password handed over. If the maintainer changes, follow sec
 ### Replace the placeholders
 
 In Admin > Pages, open the page, then the *Hero* or *Content* tab. You can add, remove and reorder items. To find leftovers,
-look on the site for "Sponsor name", "Speaker name", "Add a quote here", "Initiative name", "Your logo" and "Replace photo".
+look on the site for "Sponsor name", "Speaker name", "Add a quote here", "Initiative name" and "Your logo". "Replace photo"
+appears if a photo is removed from the About page's main history photo or its "What we do" cards.
 
 | Placeholder | Where to edit it | Image size |
 | --- | --- | --- |
@@ -58,7 +59,7 @@ look on the site for "Sponsor name", "Speaker name", "Add a quote here", "Initia
 | "Join the mailing list" and "Join the community chat" buttons, which point to the Contact page | Home > Hero links, and Home > Call to Action | none |
 | "Your logo" for ACM Garage and Hello World | Initiatives > first Initiatives list | Transparent, about 440 × 220 px |
 | Two "Initiative name" / "Add a short description here" under *Past projects* | Initiatives > second Initiatives list | Transparent, about 440 × 220 px |
-| "Replace photo" on the ACM Garage milestone | About > Photo with story > Timeline | 900 px wide or more |
+| ACM Garage milestone has no photo yet (none is shown until one is added) | About > Photo with story > Timeline | 900 px wide or more |
 | "[Event name]" cards (only when no event is published) | Publish an event in Admin > Events | Poster about 1200 px wide |
 
 Other photos already in place can be swapped on the same screens: the home background (Home > Hero, 1600 px wide or more) and
