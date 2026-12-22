@@ -1,41 +1,82 @@
 'use client'
-import { useHeaderTheme } from '@/providers/HeaderTheme'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import { SearchIcon } from 'lucide-react'
 
-import type { Header } from '@/payload-types'
+import { MobileNav } from './MobileNav'
+import type { NavItem } from './navItems'
 
-import { Logo } from '@/components/Logo/Logo'
-import { HeaderNav } from './Nav'
+type HeaderTone = 'overlay' | 'dark' | 'light'
 
-interface HeaderClientProps {
-  data: Header
-}
-
-export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
-  /* Storing the value in a useState to avoid hydration errors */
-  const [theme, setTheme] = useState<string | null>(null)
-  const { headerTheme, setHeaderTheme } = useHeaderTheme()
+// Sections mark themselves with data-header-tone; the fixed header takes the
+// tone of whichever section sits under its midline, and is light elsewhere.
+export const HeaderClient: React.FC<{ items: NavItem[] }> = ({ items }) => {
+  const headerRef = useRef<HTMLElement>(null)
+  const [tone, setTone] = useState<HeaderTone>('light')
   const pathname = usePathname()
 
   useEffect(() => {
-    setHeaderTheme(null)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let frame = 0
+
+    function update() {
+      frame = 0
+      const header = headerRef.current
+      if (!header) return
+
+      const probe = header.getBoundingClientRect().top + header.offsetHeight / 2
+      let next: HeaderTone = 'light'
+      for (const section of document.querySelectorAll<HTMLElement>('[data-header-tone]')) {
+        const rect = section.getBoundingClientRect()
+        if (rect.top <= probe && rect.bottom > probe) {
+          next = section.dataset.headerTone as HeaderTone
+          break
+        }
+      }
+      setTone(next)
+    }
+
+    function scheduleUpdate() {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+
+    update()
+    window.addEventListener('scroll', scheduleUpdate, { passive: true })
+    window.addEventListener('resize', scheduleUpdate)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', scheduleUpdate)
+      window.removeEventListener('resize', scheduleUpdate)
+    }
   }, [pathname])
 
-  useEffect(() => {
-    if (headerTheme && headerTheme !== theme) setTheme(headerTheme)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [headerTheme])
+  const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
 
   return (
-    <header className="container relative z-20   " {...(theme ? { 'data-theme': theme } : {})}>
-      <div className="py-8 flex justify-between">
-        <Link href="/">
-          <Logo loading="eager" priority="high" />
+    <header className="site-header" data-tone={tone} ref={headerRef}>
+      <div className="container-wide nav-shell">
+        <Link className="brand" href="/" aria-label="MJCET ACM Student Chapter home">
+          {/* eslint-disable @next/next/no-img-element */}
+          <img className="brand-logo-white" src="/logo-white.png" alt="" width={233} height={120} />
+          <img className="brand-logo-navy" src="/logo-navy.png" alt="" width={233} height={120} />
         </Link>
-        <HeaderNav data={data} />
+        <nav className="desktop-nav" aria-label="Primary navigation">
+          {items.map((item) => (
+            <Link
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
+              className={item.highlight ? 'nav-cta' : undefined}
+              href={item.href}
+              key={item.href}
+              {...(item.newTab ? { rel: 'noopener noreferrer', target: '_blank' } : {})}
+            >
+              {item.label}
+            </Link>
+          ))}
+          <Link className="nav-search" href="/search" aria-label="Search">
+            <SearchIcon aria-hidden="true" />
+          </Link>
+        </nav>
+        <MobileNav items={items} key={pathname} />
       </div>
     </header>
   )
