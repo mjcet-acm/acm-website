@@ -119,6 +119,9 @@ health check emails `webmaster@` on the second consecutive failure and again on 
   uses `nodeLinker: hoisted` in `pnpm-workspace.yaml`. Do not remove it.
 - **Builds are too big for the server** (about 3 GB of memory). Always build in GitHub Actions, never on the host.
 - **Memory:** the app idles around 200 MB and peaks near 450 MB while resizing images. The real account limit is unknown.
+  The one-time content migration uploads about 110 images at first start-up and peaked at 870 to 925 MB locally, or about
+  545 MB with the environment variable `MALLOC_ARENA_MAX=2`. Set that variable in the Node selector **before** deploying it
+  (setting it inside the app has no effect).
 - **Email limit is 100 messages per hour.** Fine for password resets and form alerts, not for a newsletter.
 - **`src/content/` and `public/seed/` are only the first version** of the pages, team, past events and images, written once by a
   migration (it skips anything officers had already changed). After that the
