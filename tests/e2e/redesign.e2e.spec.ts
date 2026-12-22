@@ -64,17 +64,21 @@ test.describe('Redesigned public site', () => {
 test.describe('Drafts stay private', () => {
   const marker = `e2e-draft-${Date.now()}`
   let ids: { page?: number | string; event?: number | string } = {}
+  // Outside a Next request there is no cache to revalidate.
+  const context = { disableRevalidate: true }
 
   test.beforeAll(async () => {
     const payload = await getPayload({ config })
     const media = await payload.find({ collection: 'media', limit: 1, depth: 0 })
     const page = await payload.create({
       collection: 'pages',
+      context,
       draft: true,
       data: { title: marker, slug: marker, _status: 'draft', hero: { type: 'lowImpact' }, layout: [] },
     })
     const event = await payload.create({
       collection: 'events',
+      context,
       draft: true,
       data: {
         title: marker,
@@ -91,8 +95,8 @@ test.describe('Drafts stay private', () => {
 
   test.afterAll(async () => {
     const payload = await getPayload({ config })
-    if (ids.page) await payload.delete({ collection: 'pages', id: ids.page })
-    if (ids.event) await payload.delete({ collection: 'events', id: ids.event })
+    if (ids.page) await payload.delete({ collection: 'pages', id: ids.page, context })
+    if (ids.event) await payload.delete({ collection: 'events', id: ids.event, context })
   })
 
   test('draft pages and events are not served, listed or found', async ({ request }) => {
