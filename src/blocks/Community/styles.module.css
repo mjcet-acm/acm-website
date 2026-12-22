@@ -1,0 +1,39 @@
+.section {
+  background: var(--card);
+}
+
+.grid > li {
+  display: grid;
+}
+
+.grid :global(.community-card) {
+  background: var(--background);
+}
+
+.icon {
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  place-items: center;
+  border-radius: 0.85rem;
+  background: var(--accent);
+  color: var(--primary-deep);
+}
+
+.icon svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.arrow {
+  align-self: start;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--primary);
+  transition: transform 180ms ease;
+}
+
+.grid :global(.community-card:hover) .arrow,
+.grid :global(.community-card:focus-visible) .arrow {
+  transform: translate(2px, -2px);
+}

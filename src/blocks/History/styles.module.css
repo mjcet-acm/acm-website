@@ -1,0 +1,82 @@
+.text {
+  white-space: pre-line;
+}
+
+/* Milestones share the story's three columns: date, title and text, optional photo. */
+.timeline {
+  margin: clamp(3rem, 6vw, 4.5rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline > li {
+  display: grid;
+  grid-template-columns: minmax(130px, 0.35fr) minmax(0, 1.15fr) minmax(280px, 0.7fr);
+  align-items: start;
+  gap: clamp(1rem, 5vw, 5rem);
+  border-top: 1px solid var(--border);
+  padding-block: 1.75rem;
+}
+
+.timeline h3 {
+  margin: 0;
+  font-family: var(--font-instrument-serif), Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.7rem, 2.6vw, 2.3rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.timeline div > .text {
+  max-width: 62ch;
+  margin: 0.75rem 0 0;
+  color: var(--muted-foreground);
+  line-height: 1.65;
+}
+
+.date {
+  margin: 0.45rem 0 0;
+  color: var(--primary);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.78rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.image {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 0.35rem;
+  background: var(--muted);
+}
+
+.image img {
+  object-fit: cover;
+}
+
+@media (max-width: 980px) {
+  .timeline > li {
+    grid-template-columns: minmax(120px, 0.35fr) minmax(0, 1fr);
+  }
+
+  .image {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 760px) {
+  .timeline > li {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .image {
+    grid-column: 1;
+  }
+
+  .date {
+    margin-top: 0;
+  }
+}

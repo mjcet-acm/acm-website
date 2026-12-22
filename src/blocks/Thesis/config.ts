@@ -22,12 +22,16 @@ export const Thesis: Block = {
           name: 'text',
           type: 'textarea',
           required: true,
-          admin: { description: 'Plain text of this part, e.g. "We host workshops backed by our".' },
+          admin: {
+            description: 'Plain text of this part, e.g. "We host workshops backed by our".',
+          },
         },
         {
           name: 'highlight',
           type: 'text',
-          admin: { description: 'Optional words shown right before the logo stack, e.g. "sponsors".' },
+          admin: {
+            description: 'Optional words shown right before the logo stack, e.g. "sponsors".',
+          },
         },
         {
           name: 'enableLink',

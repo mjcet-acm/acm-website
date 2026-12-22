@@ -11,8 +11,7 @@ export const Community: Block = {
       required: true,
       defaultValue: 'Join the community',
       admin: {
-        description:
-          'The cards are the social and community links from Admin > Globals > Footer.',
+        description: 'The cards are the social and community links from Admin > Globals > Footer.',
       },
     },
   ],

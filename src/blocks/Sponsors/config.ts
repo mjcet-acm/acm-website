@@ -45,7 +45,9 @@ export const Sponsors: Block = {
     {
       name: 'note',
       type: 'text',
-      admin: { description: 'Short line under the logos, e.g. "Interested in sponsoring the chapter?"' },
+      admin: {
+        description: 'Short line under the logos, e.g. "Interested in sponsoring the chapter?"',
+      },
     },
     { name: 'enableLink', type: 'checkbox', label: 'Add a link after the note' },
     link({

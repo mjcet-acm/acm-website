@@ -1,0 +1,21 @@
+.form label {
+  display: block;
+  margin-bottom: 0.55rem;
+  line-height: 1.35;
+}
+
+/* Checkbox labels sit beside the box. */
+.form :global(.flex) > label {
+  margin-bottom: 0;
+}
+
+.form input:not([type='checkbox']),
+.form textarea,
+.form button[role='combobox'] {
+  min-height: 2.75rem;
+  background: var(--background);
+}
+
+.form :global(.required) {
+  color: var(--primary);
+}

@@ -11,6 +11,7 @@ import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
 import { fields } from './fields'
 import { getClientSideURL } from '@/utilities/getURL'
 import { HONEYPOT_FIELD } from './honeypot'
+import styles from './styles.module.css'
 
 export type FormBlockType = {
   blockName?: string
@@ -55,7 +56,8 @@ export const FormBlock: React.FC<
 
         const dataToSend = Object.entries(data).map(([name, value]) => ({
           field: name,
-          value,
+          // An untouched optional field (e.g. a select) is undefined, which the database rejects.
+          value: value ?? '',
         }))
 
         // delay loading indicator by 1s
@@ -115,24 +117,28 @@ export const FormBlock: React.FC<
   )
 
   return (
-    <div className="container lg:max-w-[48rem]">
+    <div className="container-wide max-w-[48rem]">
       {enableIntro && introContent && !hasSubmitted && (
-        <RichText className="mb-8 lg:mb-12" data={introContent} enableGutter={false} />
+        <RichText className="mb-8 lg:mb-10" data={introContent} enableGutter={false} />
       )}
-      <div className="p-4 lg:p-6 border border-border rounded-[0.8rem]">
+      <div className="rounded-[1rem] border border-border bg-card p-5 shadow-[0_15px_40px_rgb(11_26_51/0.05)] sm:p-8">
         <FormProvider {...formMethods}>
           {!isLoading && hasSubmitted && confirmationType === 'message' && (
             <RichText data={confirmationMessage} />
           )}
-          {isLoading && !hasSubmitted && <p>Loading, please wait...</p>}
+          {isLoading && !hasSubmitted && (
+            <p className="mb-4 text-muted-foreground" role="status">
+              Loading, please wait...
+            </p>
+          )}
           {error && (
-            <p className="mb-4 text-sm text-destructive" role="alert">
+            <p className="mb-4 text-sm font-medium text-destructive-foreground" role="alert">
               {error.message || 'Something went wrong. Please try again.'}
             </p>
           )}
           {!hasSubmitted && (
-            <form id={formID} onSubmit={handleSubmit(onSubmit)}>
-              <div className="mb-4 last:mb-0">
+            <form className={styles.form} id={formID} onSubmit={handleSubmit(onSubmit)}>
+              <div className="flex flex-wrap gap-x-4 gap-y-6">
                 {formFromProps &&
                   formFromProps.fields &&
                   formFromProps.fields?.map((field, index) => {
@@ -140,16 +146,15 @@ export const FormBlock: React.FC<
                     const Field: React.FC<any> = fields?.[field.blockType as keyof typeof fields]
                     if (Field) {
                       return (
-                        <div className="mb-6 last:mb-0" key={index}>
-                          <Field
-                            form={formFromProps}
-                            {...field}
-                            {...formMethods}
-                            control={control}
-                            errors={errors}
-                            register={register}
-                          />
-                        </div>
+                        <Field
+                          key={index}
+                          form={formFromProps}
+                          {...field}
+                          {...formMethods}
+                          control={control}
+                          errors={errors}
+                          register={register}
+                        />
                       )
                     }
                     return null
@@ -166,7 +171,13 @@ export const FormBlock: React.FC<
                 {...register(HONEYPOT_FIELD as never)}
               />
 
-              <Button disabled={isLoading} form={formID} type="submit" variant="default">
+              <Button
+                className="mt-8 h-12 rounded-full px-6 font-bold"
+                disabled={isLoading}
+                form={formID}
+                type="submit"
+                variant="default"
+              >
                 {submitButtonLabel}
               </Button>
             </form>

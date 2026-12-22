@@ -29,39 +29,40 @@ export const MediaBlock: React.FC<Props> = (props) => {
     disableInnerContainer,
   } = props
 
+  if (!media && !staticImage) return null
+
   let caption
   if (media && typeof media === 'object') caption = media.caption
 
   return (
-    <div
+    <figure
       className={cn(
-        '',
+        'm-0',
         {
-          container: enableGutter,
+          'container-wide': enableGutter,
         },
         className,
       )}
     >
-      {(media || staticImage) && (
-        <Media
-          imgClassName={cn('border border-border rounded-[0.8rem]', imgClassName)}
-          resource={media}
-          src={staticImage}
-        />
-      )}
+      <Media
+        imgClassName={cn('w-full h-auto rounded-[0.35rem] bg-muted', imgClassName)}
+        resource={media}
+        src={staticImage}
+        size="(max-width: 1220px) 100vw, 1180px"
+      />
       {caption && (
-        <div
+        <figcaption
           className={cn(
-            'mt-6',
+            'mt-4 text-sm leading-relaxed text-muted-foreground',
             {
-              container: !disableInnerContainer,
+              'container-wide': !disableInnerContainer,
             },
             captionClassName,
           )}
         >
-          <RichText data={caption} enableGutter={false} />
-        </div>
+          <RichText data={caption} enableGutter={false} enableProse={false} />
+        </figcaption>
       )}
-    </div>
+    </figure>
   )
 }
