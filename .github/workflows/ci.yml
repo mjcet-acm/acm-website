@@ -115,7 +115,8 @@ jobs:
           mkdir -p release/.next
           cp -a .next/standalone/. release/
           cp -a .next/static release/.next/static
-          cp -a public release/public
+          mkdir -p release/public # the build may already have put traced files here
+          cp -a public/. release/public/
 
       - name: Install browser
         run: pnpm exec playwright install --with-deps chromium

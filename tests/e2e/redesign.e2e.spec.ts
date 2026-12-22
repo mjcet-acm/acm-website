@@ -22,6 +22,12 @@ test.describe('Redesigned public site', () => {
     await page.close()
   })
 
+  test('files in public/ are served from the packaged release', async ({ request }) => {
+    for (const file of ['/logo-white.png', '/logo-navy.png', '/favicon.ico', '/hero/banner.webp']) {
+      expect((await request.get(`${base}${file}`)).status(), file).toBe(200)
+    }
+  })
+
   test('the mobile menu opens, closes with Escape and lists the main pages', async ({
     browser,
   }) => {
