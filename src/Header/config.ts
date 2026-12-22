@@ -16,6 +16,12 @@ export const Header: GlobalConfig = {
         link({
           appearances: false,
         }),
+        {
+          name: 'highlight',
+          type: 'checkbox',
+          label: 'Show as a button',
+          admin: { description: 'Use for one call to action, such as Contact.' },
+        },
       ],
       maxRows: 6,
       admin: {

@@ -6,7 +6,7 @@ import { Pagination } from '@/components/Pagination'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React from 'react'
-import PageClient from './page.client'
+import { PageHero } from '@/components/PageHero'
 
 export const dynamic = 'force-dynamic'
 
@@ -34,31 +34,26 @@ export default async function Page() {
   }
 
   return (
-    <div className="pt-24 pb-24">
-      <PageClient />
-      <div className="container mb-16">
-        <div className="prose dark:prose-invert max-w-none">
-          <h1>Posts</h1>
-        </div>
-      </div>
-
-      <div className="container mb-8">
+    <article>
+      <PageHero title="Posts" />
+      <section className="section">
         <PageRange
+          className="container-wide mb-8"
           collection="posts"
           currentPage={posts.page}
           limit={12}
           totalDocs={posts.totalDocs}
         />
-      </div>
-
-      <CollectionArchive posts={posts.docs} />
-
-      <div className="container">
-        {posts.totalPages > 1 && posts.page && (
-          <Pagination page={posts.page} totalPages={posts.totalPages} />
+        {posts.docs.length > 0 ? (
+          <CollectionArchive posts={posts.docs} />
+        ) : (
+          <p className="container-wide text-muted-foreground">No posts yet.</p>
         )}
-      </div>
-    </div>
+        {posts.page && posts.totalPages > 1 && (
+          <Pagination className="container-wide" page={posts.page} totalPages={posts.totalPages} />
+        )}
+      </section>
+    </article>
   )
 }
 

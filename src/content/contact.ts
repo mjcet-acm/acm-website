@@ -5,7 +5,8 @@ import { heading, paragraph, richText } from './lexical'
 export const CHAPTER_EMAIL = 'acm@mjcollege.ac.in'
 
 // First version of the contact form and page, written to the database by a migration.
-// After that, officers edit both in /admin; changing this file does not change the live site.
+// After that, officers edit both in /admin. Do not change `contactPage`: the redesign migration
+// replaces a contact page only while it still matches it exactly.
 export const contactForm: RequiredDataFromCollectionSlug<'forms'> = {
   title: 'Contact',
   submitButtonLabel: 'Send message',

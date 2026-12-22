@@ -2,126 +2,86 @@ import { getCachedGlobal } from '@/utilities/getGlobals'
 import Link from 'next/link'
 import React from 'react'
 import { ThemeSelector } from '@/providers/Theme/ThemeSelector'
-import { CMSLink } from '@/components/Link'
-import { Logo } from '@/components/Logo/Logo'
-import { Instagram, Linkedin, Github, Mail, MapPin } from 'lucide-react'
+import { SocialIcon } from '@/components/SocialIcon'
+import { toNavItems } from '@/Header/navItems'
+
+import { footerFallback } from './fallback'
 
 export async function Footer() {
-  const footerData = await getCachedGlobal('footer', 1)()
-  const navItems = footerData?.navItems || []
+  const [footerData, headerData] = await Promise.all([
+    getCachedGlobal('footer', 1)(),
+    getCachedGlobal('header', 1)(),
+  ])
+  const navItems = toNavItems(
+    footerData?.navItems?.length ? footerData.navItems : headerData?.navItems,
+  )
+  // Each contact field falls back to the original footer until officers fill it in.
+  const address = footerData?.address || footerFallback.address
+  const email = footerData?.email || footerFallback.email
+  const socialLinks = footerData?.socialLinks?.length
+    ? footerData.socialLinks
+    : footerFallback.socialLinks
 
   return (
-    <footer className="mt-auto border-t border-border bg-card text-card-foreground">
-      <div className="container mx-auto px-4 py-12 md:py-16">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
-          {/* Chapter Bio & Affiliation */}
-          <div className="space-y-4 md:col-span-2">
-            <Link className="inline-block" href="/">
-              <Logo />
-            </Link>
-            <p className="max-w-md text-sm text-muted-foreground leading-relaxed">
-              MJCET ACM Student Chapter is the premier computing and technological student body at
-              Muffakham Jah College of Engineering & Technology, fostering innovation, peer learning, and
-              hands-on engineering.
-            </p>
-            <p className="text-xs text-muted-foreground/80">
-              An officially recognized student chapter of the{' '}
-              <a
-                href="https://www.acm.org"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline hover:text-primary"
-              >
-                Association for Computing Machinery (ACM)
-              </a>
-              .
-            </p>
-          </div>
+    <footer className="site-footer" data-header-tone="dark">
+      <div className="container-wide footer-main">
+        <Link className="footer-wordmark" href="/" aria-label="MJCET ACM Student Chapter home">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-white.png" alt="" width={233} height={120} loading="lazy" />
+        </Link>
 
-          {/* Quick Navigation Links */}
-          <div className="space-y-4">
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-foreground">
-              Navigation
-            </h4>
-            <nav className="flex flex-col space-y-2.5 text-sm">
-              <Link href="/" className="text-muted-foreground transition-colors hover:text-primary">
-                Home
+        <div className="footer-navigation">
+          <nav className="footer-nav" aria-label="Footer navigation">
+            {navItems.map((item) => (
+              <Link
+                href={item.href}
+                key={item.href}
+                {...(item.newTab ? { rel: 'noopener noreferrer', target: '_blank' } : {})}
+              >
+                {item.label}
               </Link>
-              <Link href="/events" className="text-muted-foreground transition-colors hover:text-primary">
-                Events & Workshops
-              </Link>
-              <Link href="/team" className="text-muted-foreground transition-colors hover:text-primary">
-                Our Team
-              </Link>
-              <Link href="/contact" className="text-muted-foreground transition-colors hover:text-primary">
-                Contact & Join Us
-              </Link>
-              {navItems.map(({ link }, i) => (
-                <CMSLink key={i} {...link} className="text-muted-foreground hover:text-primary" />
+            ))}
+          </nav>
+          {socialLinks && socialLinks.length > 0 && (
+            <nav className="footer-socials" aria-label="Chapter social links">
+              {socialLinks.map((social) => (
+                <a
+                  className="footer-social-link"
+                  href={social.url}
+                  key={social.url}
+                  title={social.label}
+                  aria-label={social.label}
+                  {...(social.url.startsWith('mailto:')
+                    ? {}
+                    : { rel: 'noopener noreferrer', target: '_blank' })}
+                >
+                  <SocialIcon name={social.platform} />
+                </a>
               ))}
             </nav>
-          </div>
-
-          {/* Contact & Socials */}
-          <div className="space-y-4">
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-foreground">
-              Connect With Us
-            </h4>
-            <div className="flex flex-col space-y-2.5 text-sm text-muted-foreground">
-              <div className="flex items-start gap-2">
-                <MapPin className="h-4 w-4 shrink-0 text-primary mt-0.5" />
-                <span className="text-xs leading-relaxed">
-                  Mount Pleasant, 8-2-249 to 267, Road No. 3, Banjara Hills, Hyderabad, Telangana 500034
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Mail className="h-4 w-4 text-primary shrink-0" />
-                <a href="mailto:acm@mjcollege.ac.in" className="text-xs hover:text-primary">
-                  acm@mjcollege.ac.in
-                </a>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 pt-2 text-muted-foreground">
-              <a
-                href="https://www.linkedin.com/company/acmmjcet"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-lg border border-border p-2 transition-colors hover:border-primary hover:text-primary"
-                aria-label="MJCET ACM LinkedIn"
-              >
-                <Linkedin className="h-4 w-4" />
-              </a>
-              <a
-                href="https://www.instagram.com/mjcet_acm/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-lg border border-border p-2 transition-colors hover:border-primary hover:text-primary"
-                aria-label="MJCET ACM Instagram"
-              >
-                <Instagram className="h-4 w-4" />
-              </a>
-              <a
-                href="https://github.com/mjcet-acm"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-lg border border-border p-2 transition-colors hover:border-primary hover:text-primary"
-                aria-label="MJCET ACM GitHub"
-              >
-                <Github className="h-4 w-4" />
-              </a>
-            </div>
-          </div>
+          )}
         </div>
+      </div>
 
-        {/* Bottom Bar */}
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-8 sm:flex-row">
-          <p className="text-xs text-muted-foreground">
-            &copy; {new Date().getFullYear()} MJCET ACM Student Chapter. All rights reserved.
-          </p>
-          <div className="flex items-center gap-4">
-            <ThemeSelector />
-          </div>
+      <div className="container-wide footer-details">
+        {address && <address>{address}</address>}
+        <p>
+          An officially recognised student chapter of the{' '}
+          <a href="https://www.acm.org" target="_blank" rel="noopener noreferrer">
+            Association for Computing Machinery
+          </a>
+          .
+        </p>
+      </div>
+
+      <div className="container-wide footer-bottom">
+        <p>© {new Date().getFullYear()} MJCET ACM Student Chapter</p>
+        {email ? <a href={`mailto:${email}`}>{email}</a> : <span />}
+        <div className="footer-end">
+          <ThemeSelector />
+          <a href="#main-content">
+            Back to top <span aria-hidden="true">↑</span>
+          </a>
         </div>
       </div>
     </footer>

@@ -163,7 +163,7 @@ export interface Page {
   id: number;
   title: string;
   hero: {
-    type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact';
+    type: 'none' | 'home' | 'highImpact' | 'mediumImpact' | 'lowImpact';
     richText?: {
       root: {
         type: string;
@@ -203,9 +203,30 @@ export interface Page {
           id?: string | null;
         }[]
       | null;
+    /**
+     * Background photo, at least 1600 px wide. Optional for Home and Low Impact: without one they use the chapter banner.
+     */
     media?: (number | null) | Media;
+    /**
+     * Shown in turn inside the large A, C and M. Landscape photos, at least 1200 px wide. Leave empty to use the background photo.
+     */
+    letterPhotos?: (number | Media)[] | null;
   };
-  layout: (CallToActionBlock | ContentBlock | MediaBlock | ArchiveBlock | FormBlock)[];
+  layout: (
+    | CallToActionBlock
+    | ContentBlock
+    | MediaBlock
+    | ArchiveBlock
+    | FormBlock
+    | ThesisBlock
+    | EventStripBlock
+    | SponsorsBlock
+    | SpeakersBlock
+    | QuotesBlock
+    | InitiativesBlock
+    | HistoryBlock
+    | CommunityBlock
+  )[];
   meta?: {
     title?: string | null;
     /**
@@ -480,6 +501,12 @@ export interface CallToActionBlock {
  * via the `definition` "ContentBlock".
  */
 export interface ContentBlock {
+  /**
+   * Large centred statement: bold words show in ACM blue.
+   */
+  appearance?: ('default' | 'intro' | 'cards') | null;
+  heading?: string | null;
+  description?: string | null;
   columns?:
     | {
         size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
@@ -498,6 +525,10 @@ export interface ContentBlock {
           };
           [k: string]: unknown;
         } | null;
+        /**
+         * Card photo, 16:9, at least 900 × 506 px.
+         */
+        media?: (number | null) | Media;
         enableLink?: boolean | null;
         link?: {
           type?: ('reference' | 'custom') | null;
@@ -762,6 +793,241 @@ export interface Form {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ThesisBlock".
+ */
+export interface ThesisBlock {
+  /**
+   * One large sentence, written in parts. Each part can end with highlighted words followed by a small stack of round logos.
+   */
+  segments?:
+    | {
+        /**
+         * Plain text of this part, e.g. "We host workshops backed by our".
+         */
+        text: string;
+        /**
+         * Optional words shown right before the logo stack, e.g. "sponsors".
+         */
+        highlight?: string | null;
+        enableLink?: boolean | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null);
+          url?: string | null;
+        };
+        /**
+         * Read aloud by screen readers, e.g. "Our sponsors".
+         */
+        discsLabel?: string | null;
+        /**
+         * Round logos; three show at a time and a click shows the next three.
+         */
+        discs?:
+          | {
+              name: string;
+              /**
+               * Square image, at least 200 × 200 px.
+               */
+              logo?: (number | null) | Media;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'thesis';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EventStripBlock".
+ */
+export interface EventStripBlock {
+  heading: string;
+  intro?: string | null;
+  /**
+   * Events come from the Events collection; only published ones show.
+   */
+  show: 'recent' | 'upcoming';
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'eventStrip';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SponsorsBlock".
+ */
+export interface SponsorsBlock {
+  heading: string;
+  sponsors?:
+    | {
+        name: string;
+        url?: string | null;
+        /**
+         * Transparent PNG or SVG of a one-colour logo, about 600 px wide. It shows grey and turns to the brand colour on hover.
+         */
+        logo?: (number | null) | Media;
+        color?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Short line under the logos, e.g. "Interested in sponsoring the chapter?"
+   */
+  note?: string | null;
+  enableLink?: boolean | null;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+    label: string;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'sponsors';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SpeakersBlock".
+ */
+export interface SpeakersBlock {
+  heading: string;
+  speakers?:
+    | {
+        name: string;
+        organisation?: string | null;
+        /**
+         * The chapter event they spoke at.
+         */
+        event?: string | null;
+        year?: string | null;
+        /**
+         * Optional square portrait, at least 400 × 400 px.
+         */
+        photo?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'speakers';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuotesBlock".
+ */
+export interface QuotesBlock {
+  heading: string;
+  quotes?:
+    | {
+        quote: string;
+        name: string;
+        role?: string | null;
+        /**
+         * Where the quote appeared (optional).
+         */
+        sourceLabel?: string | null;
+        sourceUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'quotes';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "InitiativesBlock".
+ */
+export interface InitiativesBlock {
+  /**
+   * Optional, e.g. "Past projects".
+   */
+  heading?: string | null;
+  initiatives?:
+    | {
+        name: string;
+        url?: string | null;
+        description?: string | null;
+        /**
+         * Logo on a transparent background, about 440 × 220 px.
+         */
+        logo?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'initiatives';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HistoryBlock".
+ */
+export interface HistoryBlock {
+  /**
+   * Wide photo, at least 1600 × 900 px.
+   */
+  media?: (number | null) | Media;
+  /**
+   * Small label, e.g. "Our history".
+   */
+  label?: string | null;
+  heading: string;
+  text?: string | null;
+  /**
+   * Optional milestones shown in order under the story.
+   */
+  timeline?:
+    | {
+        date?: string | null;
+        title: string;
+        text?: string | null;
+        /**
+         * Optional photo, at least 900 px wide.
+         */
+        image?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'history';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CommunityBlock".
+ */
+export interface CommunityBlock {
+  /**
+   * The cards are the social and community links from Admin > Globals > Footer.
+   */
+  heading: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'community';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "events".
  */
 export interface Event {
@@ -810,12 +1076,26 @@ export interface Team {
   id: number;
   name: string;
   role: string;
-  tier: 'governingBody' | 'teamMember';
-  department?: ('technical' | 'design' | 'prMedia' | 'operations') | null;
+  tier: 'governingBody' | 'teamMember' | 'faculty';
+  department?:
+    | (
+        | 'technical'
+        | 'design'
+        | 'prMedia'
+        | 'operations'
+        | 'events'
+        | 'marketing'
+        | 'documentation'
+        | 'hr'
+        | 'socialMedia'
+        | 'content'
+      )
+    | null;
+  position?: string | null;
   /**
    * Format: YYYY-YYYY (e.g., 2026-2027). Used for historical filtering.
    */
-  academicYear: string;
+  academicYear?: string | null;
   /**
    * Lower numbers display first (e.g. 1 for Chair, 2 for Vice Chair).
    */
@@ -1138,6 +1418,7 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
             };
         media?: T;
+        letterPhotos?: T;
       };
   layout?:
     | T
@@ -1147,6 +1428,14 @@ export interface PagesSelect<T extends boolean = true> {
         mediaBlock?: T | MediaBlockSelect<T>;
         archive?: T | ArchiveBlockSelect<T>;
         formBlock?: T | FormBlockSelect<T>;
+        thesis?: T | ThesisBlockSelect<T>;
+        eventStrip?: T | EventStripBlockSelect<T>;
+        sponsors?: T | SponsorsBlockSelect<T>;
+        speakers?: T | SpeakersBlockSelect<T>;
+        quotes?: T | QuotesBlockSelect<T>;
+        initiatives?: T | InitiativesBlockSelect<T>;
+        history?: T | HistoryBlockSelect<T>;
+        community?: T | CommunityBlockSelect<T>;
       };
   meta?:
     | T
@@ -1191,11 +1480,15 @@ export interface CallToActionBlockSelect<T extends boolean = true> {
  * via the `definition` "ContentBlock_select".
  */
 export interface ContentBlockSelect<T extends boolean = true> {
+  appearance?: T;
+  heading?: T;
+  description?: T;
   columns?:
     | T
     | {
         size?: T;
         richText?: T;
+        media?: T;
         enableLink?: T;
         link?:
           | T
@@ -1243,6 +1536,164 @@ export interface FormBlockSelect<T extends boolean = true> {
   form?: T;
   enableIntro?: T;
   introContent?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ThesisBlock_select".
+ */
+export interface ThesisBlockSelect<T extends boolean = true> {
+  segments?:
+    | T
+    | {
+        text?: T;
+        highlight?: T;
+        enableLink?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+            };
+        discsLabel?: T;
+        discs?:
+          | T
+          | {
+              name?: T;
+              logo?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EventStripBlock_select".
+ */
+export interface EventStripBlockSelect<T extends boolean = true> {
+  heading?: T;
+  intro?: T;
+  show?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SponsorsBlock_select".
+ */
+export interface SponsorsBlockSelect<T extends boolean = true> {
+  heading?: T;
+  sponsors?:
+    | T
+    | {
+        name?: T;
+        url?: T;
+        logo?: T;
+        color?: T;
+        id?: T;
+      };
+  note?: T;
+  enableLink?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SpeakersBlock_select".
+ */
+export interface SpeakersBlockSelect<T extends boolean = true> {
+  heading?: T;
+  speakers?:
+    | T
+    | {
+        name?: T;
+        organisation?: T;
+        event?: T;
+        year?: T;
+        photo?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuotesBlock_select".
+ */
+export interface QuotesBlockSelect<T extends boolean = true> {
+  heading?: T;
+  quotes?:
+    | T
+    | {
+        quote?: T;
+        name?: T;
+        role?: T;
+        sourceLabel?: T;
+        sourceUrl?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "InitiativesBlock_select".
+ */
+export interface InitiativesBlockSelect<T extends boolean = true> {
+  heading?: T;
+  initiatives?:
+    | T
+    | {
+        name?: T;
+        url?: T;
+        description?: T;
+        logo?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HistoryBlock_select".
+ */
+export interface HistoryBlockSelect<T extends boolean = true> {
+  media?: T;
+  label?: T;
+  heading?: T;
+  text?: T;
+  timeline?:
+    | T
+    | {
+        date?: T;
+        title?: T;
+        text?: T;
+        image?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CommunityBlock_select".
+ */
+export interface CommunityBlockSelect<T extends boolean = true> {
+  heading?: T;
   id?: T;
   blockName?: T;
 }
@@ -1307,6 +1758,7 @@ export interface TeamSelect<T extends boolean = true> {
   role?: T;
   tier?: T;
   department?: T;
+  position?: T;
   academicYear?: T;
   order?: T;
   photo?: T;
@@ -1730,6 +2182,10 @@ export interface Header {
           url?: string | null;
           label: string;
         };
+        /**
+         * Use for one call to action, such as Contact.
+         */
+        highlight?: boolean | null;
         id?: string | null;
       }[]
     | null;
@@ -1742,6 +2198,9 @@ export interface Header {
  */
 export interface Footer {
   id: number;
+  /**
+   * Leave empty to repeat the header menu.
+   */
   navItems?:
     | {
         link: {
@@ -1759,6 +2218,35 @@ export interface Footer {
           url?: string | null;
           label: string;
         };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Postal address shown in the footer.
+   */
+  address?: string | null;
+  /**
+   * Chapter email address shown in the footer.
+   */
+  email?: string | null;
+  /**
+   * Shown as icons in the footer and as cards in the "Community links" block (Contact page).
+   */
+  socialLinks?:
+    | {
+        platform: 'instagram' | 'linkedin' | 'github' | 'x' | 'email' | 'website';
+        /**
+         * Full link, e.g. https://… or mailto:…
+         */
+        url: string;
+        /**
+         * e.g. Instagram
+         */
+        label: string;
+        /**
+         * One short line for the community card.
+         */
+        description?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -1782,6 +2270,7 @@ export interface HeaderSelect<T extends boolean = true> {
               url?: T;
               label?: T;
             };
+        highlight?: T;
         id?: T;
       };
   updatedAt?: T;
@@ -1805,6 +2294,17 @@ export interface FooterSelect<T extends boolean = true> {
               url?: T;
               label?: T;
             };
+        id?: T;
+      };
+  address?: T;
+  email?: T;
+  socialLinks?:
+    | T
+    | {
+        platform?: T;
+        url?: T;
+        label?: T;
+        description?: T;
         id?: T;
       };
   updatedAt?: T;

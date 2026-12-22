@@ -57,6 +57,7 @@ export const Team: CollectionConfig<'team'> = {
           options: [
             { label: 'Governing Body', value: 'governingBody' },
             { label: 'Departmental Team', value: 'teamMember' },
+            { label: 'Faculty', value: 'faculty' },
           ],
           admin: {
             width: '50%',
@@ -70,6 +71,12 @@ export const Team: CollectionConfig<'team'> = {
             { label: 'Design & Creative', value: 'design' },
             { label: 'PR & Media', value: 'prMedia' },
             { label: 'Operations & Logistics', value: 'operations' },
+            { label: 'Events', value: 'events' },
+            { label: 'Marketing', value: 'marketing' },
+            { label: 'Documentation', value: 'documentation' },
+            { label: 'HR', value: 'hr' },
+            { label: 'Social Media & Digital', value: 'socialMedia' },
+            { label: 'Content', value: 'content' },
           ],
           admin: {
             width: '50%',
@@ -77,6 +84,15 @@ export const Team: CollectionConfig<'team'> = {
           },
         },
       ],
+    },
+    {
+      name: 'position',
+      type: 'text',
+      label: 'Academic position',
+      admin: {
+        condition: (_, { tier } = {}) => tier === 'faculty',
+        placeholder: 'e.g., Associate Professor & HOD',
+      },
     },
     {
       type: 'row',
@@ -90,6 +106,7 @@ export const Team: CollectionConfig<'team'> = {
           admin: {
             width: '50%',
             description: 'Format: YYYY-YYYY (e.g., 2026-2027). Used for historical filtering.',
+            condition: (_, { tier } = {}) => tier !== 'faculty',
           },
         },
         {

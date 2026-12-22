@@ -1,5 +1,5 @@
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'payload'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 
 export const revalidateEvent: CollectionAfterChangeHook = ({
   doc,
@@ -13,14 +13,19 @@ export const revalidateEvent: CollectionAfterChangeHook = ({
       revalidatePath(path)
       revalidatePath('/events')
       revalidatePath('/')
+      revalidateTag('pages-sitemap', 'max')
     }
 
-    if (previousDoc?._status === 'published' && doc._status !== 'published') {
+    if (
+      previousDoc?._status === 'published' &&
+      (doc._status !== 'published' || previousDoc.slug !== doc.slug)
+    ) {
       const oldPath = `/events/${previousDoc.slug}`
       payload.logger.info(`Revalidating old event at path: ${oldPath}`)
       revalidatePath(oldPath)
       revalidatePath('/events')
       revalidatePath('/')
+      revalidateTag('pages-sitemap', 'max')
     }
   }
   return doc
@@ -35,6 +40,7 @@ export const revalidateDeleteEvent: CollectionAfterDeleteHook = ({
     revalidatePath(path)
     revalidatePath('/events')
     revalidatePath('/')
+    revalidateTag('pages-sitemap', 'max')
   }
   return doc
 }

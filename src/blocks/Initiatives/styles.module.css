@@ -1,0 +1,28 @@
+/* A headed list directly after another one reads as a single directory, as in the reference. */
+.section:has(+ .headed) {
+  padding-bottom: 0;
+}
+
+.section + .headed {
+  padding-top: 0;
+}
+
+.headed :global(.affiliate-directory) {
+  border-top: 0;
+}
+
+.section .placeholder {
+  inset: 0.75rem;
+  border-radius: 0.5rem;
+}
+
+.section .placeholder > span {
+  border: 0;
+  padding: 0;
+}
+
+/* Dark theme: logos are usually drawn for light backgrounds, so they sit on a light plate. */
+:global([data-theme='dark']) .section :global(.affiliate-row-logo):has(img) {
+  border-radius: 0.5rem;
+  background: #eef2f8;
+}

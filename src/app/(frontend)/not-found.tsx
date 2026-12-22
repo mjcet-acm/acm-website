@@ -1,18 +1,22 @@
 import Link from 'next/link'
 import React from 'react'
 
-import { Button } from '@/components/ui/button'
+import { PageHero } from '@/components/PageHero'
 
 export default function NotFound() {
   return (
-    <div className="container py-28">
-      <div className="prose max-w-none">
-        <h1 style={{ marginBottom: 0 }}>404</h1>
-        <p className="mb-4">This page could not be found.</p>
+    <PageHero title="Page not found" lazyFallback>
+      <p className="page-hero-description">
+        The link may be old, or the page may have moved.
+      </p>
+      <div className="page-hero-actions">
+        <Link className="button button-light" href="/">
+          Go to the home page
+        </Link>
+        <Link className="button button-outline-light" href="/events">
+          See events
+        </Link>
       </div>
-      <Button asChild variant="default">
-        <Link href="/">Go home</Link>
-      </Button>
-    </div>
+    </PageHero>
   )
 }

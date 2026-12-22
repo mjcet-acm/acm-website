@@ -1,0 +1,11 @@
+/* The avatar is white in both themes, so its initials stay navy. */
+:global(.quote-card) .avatar {
+  color: var(--navy);
+}
+
+/* A lone quote sits centred at a readable width instead of half the grid. */
+.single {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 760px;
+  margin-inline: auto;
+}

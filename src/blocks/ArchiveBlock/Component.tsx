@@ -32,6 +32,7 @@ export const ArchiveBlock: React.FC<
           collection: 'posts',
           depth: 1,
           limit,
+          overrideAccess: false,
           ...(flattenedCategories && flattenedCategories.length > 0
             ? {
                 where: {
@@ -50,18 +51,16 @@ export const ArchiveBlock: React.FC<
     }
   } else {
     if (selectedDocs?.length) {
-      const filteredSelectedPosts = selectedDocs.map((post) => {
-        if (typeof post.value === 'object') return post.value
-      }) as Post[]
-
-      posts = filteredSelectedPosts
+      posts = selectedDocs.flatMap((post) => (typeof post.value === 'object' ? [post.value] : []))
     }
   }
 
+  if (!posts.length) return null
+
   return (
-    <div className="my-16" id={`block-${id}`}>
+    <div id={`block-${id}`}>
       {introContent && (
-        <div className="container mb-16">
+        <div className="container-wide mb-10 lg:mb-14">
           <RichText className="ms-0 max-w-[48rem]" data={introContent} enableGutter={false} />
         </div>
       )}

@@ -1,0 +1,34 @@
+.logoPlaceholder {
+  position: relative;
+  display: block;
+  width: 150px;
+  height: 56px;
+  border-radius: 0.5rem;
+}
+
+.logoPlaceholder span > span {
+  border: 0;
+  padding: 0;
+}
+
+/* Dark theme: a light mask at rest, and brand colours lifted so dark marks stay visible. */
+:global([data-theme='dark']) :global(.sponsor-card) .mark {
+  background-color: rgb(238 242 248 / 0.5);
+}
+
+:global([data-theme='dark']) :global(.sponsor-card:focus-visible) .mark {
+  background-color: color-mix(in srgb, var(--logo-color) 55%, white);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :global([data-theme='dark']) :global(.sponsor-card:hover) .mark {
+    background-color: color-mix(in srgb, var(--logo-color) 55%, white);
+  }
+}
+
+@media (max-width: 480px) {
+  .logoPlaceholder {
+    width: 120px;
+    height: 46px;
+  }
+}
