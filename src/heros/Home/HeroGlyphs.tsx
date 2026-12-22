@@ -266,6 +266,7 @@ export function HeroGlyphs({ large, small }: { large: string; small: string }) {
     let disposed = false
     let frame = 0
     let visible = true
+    let onScreen = true
     let lastDraw = 0
     let quietTimer = 0
     const startedAt = performance.now()
@@ -469,15 +470,17 @@ export function HeroGlyphs({ large, small }: { large: string; small: string }) {
       redraw()
     })
 
-    const visibility = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting && document.visibilityState === 'visible'
-      if (visible) start()
-    })
-
-    function onVisibilityChange() {
-      visible = document.visibilityState === 'visible'
+    function updateVisible() {
+      visible = onScreen && document.visibilityState === 'visible'
       if (visible) start()
     }
+
+    const visibility = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting
+      updateVisible()
+    })
+
+    const onVisibilityChange = updateVisible
 
     ;(async () => {
       const declared = getComputedStyle(document.body).getPropertyValue('--font-geist-mono').trim()

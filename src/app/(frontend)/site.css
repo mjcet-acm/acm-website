@@ -1266,12 +1266,6 @@ body:has(.hero-home) .site-header {
   text-wrap: balance;
 }
 
-@media (min-width: 1000px) {
-  .page-hero-description {
-    white-space: nowrap;
-  }
-}
-
 .page-intro h2 {
   font-size: clamp(2.15rem, 4.4vw, 4rem);
   line-height: 1.12;
@@ -2241,6 +2235,7 @@ body:has(.hero-home) .site-header {
   html {
     scroll-behavior: auto;
   }
+  *,
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
