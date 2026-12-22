@@ -18,7 +18,9 @@ export const Search: React.FC<{ initialQuery?: string }> = ({ initialQuery = '' 
   }, [debouncedValue, initialQuery, router])
 
   return (
+    // Without JavaScript the form still submits as a normal GET to /search.
     <form
+      action="/search"
       role="search"
       className={styles.form}
       onSubmit={(e) => {
@@ -31,12 +33,13 @@ export const Search: React.FC<{ initialQuery?: string }> = ({ initialQuery = '' 
       <input
         id="search"
         type="search"
+        name="q"
         className={styles.input}
         value={value}
         onChange={(event) => {
           setValue(event.target.value)
         }}
-        placeholder="Search posts"
+        placeholder="Search posts…"
         autoComplete="off"
       />
       <button type="submit" className="sr-only">

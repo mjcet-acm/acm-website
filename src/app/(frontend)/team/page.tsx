@@ -12,6 +12,7 @@ import { PageHero } from '@/components/PageHero'
 import { groupTeam } from '@/components/Team/groupTeam'
 import { MemberDirectory } from '@/components/Team/MemberDirectory'
 import { TeamAccordion } from '@/components/Team/TeamAccordion'
+import styles from '@/components/Team/team.module.css'
 import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import { queryPageBySlug } from '@/utilities/queryPageBySlug'
@@ -77,7 +78,7 @@ export default async function TeamPage() {
               }))}
             />
           ) : (
-            <div className="empty-event">
+            <div className={`empty-event ${styles.empty}`}>
               <span className="event-bracket" aria-hidden="true">
                 [
               </span>
