@@ -2,6 +2,8 @@
  * Utilities to generate Google Calendar links and .ics calendar files
  */
 
+export const DEFAULT_EVENT_DURATION_MS = 2 * 60 * 60 * 1000
+
 function formatICSDate(date: Date): string {
   return date.toISOString().replace(/-|:|\.\d\d\d/g, '')
 }
@@ -20,7 +22,7 @@ export function getGoogleCalendarUrl({
   endDate?: string | null
 }): string {
   const start = new Date(startDate)
-  const end = endDate ? new Date(endDate) : new Date(start.getTime() + 2 * 60 * 60 * 1000) // Default 2 hours
+  const end = endDate ? new Date(endDate) : new Date(start.getTime() + DEFAULT_EVENT_DURATION_MS)
 
   const params = new URLSearchParams({
     action: 'TEMPLATE',
@@ -47,7 +49,7 @@ export function getICSContent({
   endDate?: string | null
 }): string {
   const start = new Date(startDate)
-  const end = endDate ? new Date(endDate) : new Date(start.getTime() + 2 * 60 * 60 * 1000)
+  const end = endDate ? new Date(endDate) : new Date(start.getTime() + DEFAULT_EVENT_DURATION_MS)
 
   return [
     'BEGIN:VCALENDAR',
