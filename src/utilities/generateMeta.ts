@@ -27,7 +27,7 @@ export const generateMeta = async (args: {
   const ogImage = getImageURL(doc?.meta?.image)
 
   // The SEO plugin already appends the chapter name when it generates a title.
-  const title = doc?.meta?.title || SITE_NAME
+  const title = doc?.meta?.title || (doc?.title ? `${doc.title} | ${SITE_NAME}` : SITE_NAME)
 
   return {
     description: doc?.meta?.description,
