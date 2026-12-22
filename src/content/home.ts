@@ -1,7 +1,7 @@
 import type { RequiredDataFromCollectionSlug } from 'payload'
 
-// First version of the home page, written to the database by a migration.
-// After that, officers edit it in /admin; changing this file does not change the live page.
+// The original home page, written by the 20261203 migration. Do not change it: the redesign
+// migration replaces a home page only while it still matches this exactly.
 export const homePage: RequiredDataFromCollectionSlug<'pages'> = {
   slug: 'home',
   _status: 'published',

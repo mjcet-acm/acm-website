@@ -33,13 +33,36 @@ ones. Nobody needs a password handed over. If the maintainer changes, follow sec
 
 - **Add an event / team member / news post:** Admin > the collection > Create new > Publish. The site updates immediately.
 - **Registrations:** Admin > Form Submissions (visible to editors and owners only; contains students' personal data).
-- **Edit the home or contact page:** Admin > Pages > Home (or Contact) > edit > Publish. Header and footer links: Admin > Globals.
+- **Edit a page:** Admin > Pages > Home, About, Initiatives or Contact > edit > Publish. The `events` and `team` pages only set
+  the heading of those two sections. Header, footer and social links: Admin > Globals.
+- **Past events** were loaded without a start time (stored as midnight India time, so only the date shows). No registration forms.
 - **Contact form:** messages are emailed to `acm@mjcollege.ac.in` (Reply goes straight to the visitor) and kept under Form Submissions.
   To change the address: Admin > Forms > Contact > Emails. Spam protection: a hidden trap field, 5 messages per visitor per
   10 minutes and 40 per hour overall, to stay under the host's email limit.
 - **Invite an officer:** Admin > Team Access > Create new. Choose a role, then ask them to use *Forgot password* to set their own.
 - **Someone leaves:** Team Access > open them > untick *Active*. They can no longer sign in.
 - **Roles:** `owner` manages people and settings, `editor` edits and publishes content, `viewer` can only look (including drafts).
+
+### Replace the placeholders
+
+In Admin > Pages, open the page, then the *Hero* or *Content* tab. You can add, remove and reorder items. To find leftovers,
+look on the site for "Sponsor name", "Speaker name", "Add a quote here", "Initiative name", "Your logo" and "Replace photo".
+
+| Placeholder | Where to edit it | Image size |
+| --- | --- | --- |
+| Four "Sponsor name" entries, each with "Your logo" | Home > Sponsors | One-colour logo, transparent, about 600 px wide |
+| "Sponsor name" logo stack in the large sentence | Home > Thesis sentence > second part > Logo stack | Square, 200 × 200 px or more |
+| Initials on the other logo stacks ("MJCET ACM", "ACM Garage", "Hello World") | Home > Thesis sentence > first and third parts > Logo stack | Square, 200 × 200 px or more |
+| Four "Speaker name", "Organisation", "Year" entries (no photos) | Home > Speakers | Square portrait, 400 × 400 px or more |
+| Two "Add a quote here" / "Person name" / "Role, organisation" | Home > Quotes | none |
+| "Join the mailing list" and "Join the community chat" buttons, which point to the Contact page | Home > Hero links, and Home > Call to Action | none |
+| "Your logo" for ACM Garage and Hello World | Initiatives > first Initiatives list | Transparent, about 440 × 220 px |
+| Two "Initiative name" / "Add a short description here" under *Past projects* | Initiatives > second Initiatives list | Transparent, about 440 × 220 px |
+| "Replace photo" on the ACM Garage milestone | About > Photo with story > Timeline | 900 px wide or more |
+| "[Event name]" cards (only when no event is published) | Publish an event in Admin > Events | Poster about 1200 px wide |
+
+Other photos already in place can be swapped on the same screens: the home background (Home > Hero, 1600 px wide or more) and
+the photos inside the ACM letters (same tab, first nine show, landscape, 1200 px or more).
 
 ## 4. How a change reaches the website
 
@@ -96,8 +119,12 @@ health check emails `webmaster@` on the second consecutive failure and again on 
   uses `nodeLinker: hoisted` in `pnpm-workspace.yaml`. Do not remove it.
 - **Builds are too big for the server** (about 3 GB of memory). Always build in GitHub Actions, never on the host.
 - **Memory:** the app idles around 200 MB and peaks near 450 MB while resizing images. The real account limit is unknown.
+  The one-time content migration uploads about 110 images at first start-up and peaked at 870 to 925 MB locally, or about
+  545 MB with the environment variable `MALLOC_ARENA_MAX=2`. Set that variable in the Node selector **before** deploying it
+  (setting it inside the app has no effect).
 - **Email limit is 100 messages per hour.** Fine for password resets and form alerts, not for a newsletter.
-- **`src/content/` is only the first version** of the home and contact pages, written once by a migration. After that the
+- **`src/content/` and `public/seed/` are only the first version** of the pages, team, past events and images, written once by a
+  migration (it skips anything officers had already changed). After that the
   database is the source of truth; editing those files does not change the live pages.
 - **Logo files** in `public/` (`logo-navy.png`, `logo-white.png`, `icon-512.png`, `apple-touch-icon.png`, `favicon.ico`,
   `og-image.png`) were generated from the chapter's master logo. Regenerate all of them together if the logo changes.
@@ -130,5 +157,5 @@ The key can only read `~/backups/` (enforced by `deploy/backup-gate.sh`); it can
 - ACM must add DNS records for `mjcet.acm.org`: DKIM (`default._domainkey`), `www`, and fix the parent zone so AutoSSL works
   for `hosting4.acm.org`. Until then, mail from `contact@` and `outreach@` fails DKIM and `www.mjcet.acm.org` does not resolve.
 - No invite emails, registration CSV export, audit log or 2FA yet.
-- Content: the production site starts empty.
+- Content: a migration seeds pages, team and past events; replace the placeholders (section 3).
 - Rotate anything that was ever pasted into a chat or ticket (cPanel API token, mailbox passwords).
