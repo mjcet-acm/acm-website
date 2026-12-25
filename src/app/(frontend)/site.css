@@ -2672,3 +2672,18 @@ body:has(.admin-bar.block) {
   width: min(110rem, 100%);
   padding-inline: var(--gutter);
 }
+
+/* The ported page head sits on the page background, not on a photo. */
+.l-page-head .page-hero-description {
+  color: var(--ink-2);
+}
+
+.l-page-head input[type='search'] {
+  border: 1px solid var(--line-strong);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.l-page-head:has(.page-hero-actions) {
+  padding-bottom: clamp(4rem, 8vw, 8rem);
+}
