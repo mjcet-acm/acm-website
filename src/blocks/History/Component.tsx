@@ -7,7 +7,8 @@ import { Media } from '@/components/Media'
 import { ImagePlaceholder } from '../ImagePlaceholder'
 import styles from './styles.module.css'
 
-// Wide photo, then label / heading / story in three columns, then optional milestones.
+// Wide photo, then label / heading / story in three columns, then optional numbered
+// milestones whose words hold their place while their photo scrolls past.
 export const HistoryBlock: React.FC<HistoryBlockProps> = ({
   media,
   label,
@@ -44,8 +45,11 @@ export const HistoryBlock: React.FC<HistoryBlockProps> = ({
               const image = typeof entry.image === 'object' ? entry.image : null
               return (
                 <li key={entry.id ?? i}>
-                  <p className={styles.date}>{entry.date}</p>
-                  <div>
+                  <div className={styles.copy}>
+                    <span className={styles.number} aria-hidden="true">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    {entry.date && <p className={styles.date}>{entry.date}</p>}
                     <h3>{entry.title}</h3>
                     {entry.text && <p className={styles.text}>{entry.text}</p>}
                   </div>
@@ -55,7 +59,7 @@ export const HistoryBlock: React.FC<HistoryBlockProps> = ({
                         htmlElement={null}
                         resource={image}
                         fill
-                        size="(max-width: 760px) 100vw, 360px"
+                        size="(max-width: 760px) 100vw, 700px"
                       />
                     </div>
                   )}

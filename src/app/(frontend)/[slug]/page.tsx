@@ -7,6 +7,7 @@ import { draftMode } from 'next/headers'
 import React from 'react'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
+import { HomePhotos } from '@/heros/Home/HomePhotos'
 import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import { queryPageBySlug } from '@/utilities/queryPageBySlug'
@@ -77,7 +78,15 @@ export default async function Page({ params: paramsPromise }: Args) {
       {draft && <LivePreviewListener />}
 
       <RenderHero {...hero} />
-      <RenderBlocks blocks={layout} />
+      {hero?.type === 'home' ? (
+        <>
+          <RenderBlocks blocks={layout.slice(0, 1)} />
+          <HomePhotos photos={hero.letterPhotos} />
+          <RenderBlocks blocks={layout.slice(1)} stackEvents />
+        </>
+      ) : (
+        <RenderBlocks blocks={layout} />
+      )}
     </article>
   )
 }

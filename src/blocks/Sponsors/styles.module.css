@@ -1,14 +1,26 @@
-.logoPlaceholder {
-  position: relative;
-  display: block;
-  width: 150px;
-  height: 56px;
-  border-radius: 0.5rem;
+.section[data-paused] :global(.photo-track) {
+  animation-play-state: paused;
 }
 
-.logoPlaceholder span > span {
-  border: 0;
-  padding: 0;
+.strip {
+  margin-top: 1.5rem;
+}
+
+.sequence {
+  align-items: center;
+  gap: clamp(3rem, 7vw, 6rem);
+  margin: 0;
+  padding: 0 clamp(3rem, 7vw, 6rem) 0 0;
+  list-style: none;
+}
+
+.name {
+  font-family: var(--font-heavy);
+  font-size: clamp(2.2rem, 5vw, 4.25rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
 }
 
 /* Dark theme: a light mask at rest, and brand colours lifted so dark marks stay visible. */
@@ -23,12 +35,5 @@
 @media (hover: hover) and (pointer: fine) {
   :global([data-theme='dark']) :global(.sponsor-card:hover) .mark {
     background-color: color-mix(in srgb, var(--logo-color) 55%, white);
-  }
-}
-
-@media (max-width: 480px) {
-  .logoPlaceholder {
-    width: 120px;
-    height: 46px;
   }
 }

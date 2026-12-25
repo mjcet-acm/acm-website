@@ -1,10 +1,12 @@
 # Design
 
-Pinned brief: the "website2026" design, ported faithfully and recoloured to ACM blue and navy. Do not invent a different visual world.
+Pinned brief: the "website2026" base in ACM blue and navy, with Lucenta, Structa and Galley editorial sections built on top (see `docs/THIRD_PARTY.md`). Keep the home hero, the thesis sentence and the team accordion as they are.
 
 ## Type
 - Display: Instrument Serif 400 (`--font-instrument-serif`), tight tracking (-0.035 to -0.05em) for headings, hero and thesis.
 - Body and UI: Geist Sans; Geist Mono for small uppercase labels and the hero glyphs.
+
+- Heavy display: Epilogue 800 (`--font-heavy`) for section headings, page titles, event cards and pages, initiative rows, quotes and the footer. Instrument Serif stays on the hero, thesis, team, numerals and card titles.
 
 ## Colour (tokens in `src/app/(frontend)/globals.css`)
 | Token | Light | Dark | Use |
@@ -24,4 +26,4 @@ Pinned brief: the "website2026" design, ported faithfully and recoloured to ACM 
 - Images go through `src/components/Media` at the default quality; `fill` images get a positioned wrapper.
 
 ## Motion
-One authored moment: the home hero (photo-filled ACM letters, WebGL glyphs). The glyphs fade out under the header so its links stay legible; without WebGL the plain photo shows. Everything else is small hover/reveal transitions. `prefers-reduced-motion` stops animation (one still photo per letter, a scrollable event strip); the marquee and hero pause off screen and in hidden tabs.
+The home hero (photo-filled ACM letters, WebGL glyphs) opens; the expanding photo, sliding line and drifting photos follow it, driven by CSS scroll timelines. The glyphs fade out under the header so its links stay legible; without WebGL the plain photo shows. The About statement fills in on scroll and event cards pin as they stack, both in CSS only. Everything else is small hover/reveal transitions. `prefers-reduced-motion` stops animation (one still photo per letter, a scrollable event strip); the marquee and hero pause off screen and in hidden tabs.

@@ -7,7 +7,7 @@ import { getPayload } from 'payload'
 import type { Event } from '@/payload-types'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
-import { EventCard } from '@/components/EventCard'
+import { EventStack } from '@/components/EventStack'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { PageHero } from '@/components/PageHero'
 import { RenderHero } from '@/heros/RenderHero'
@@ -49,16 +49,6 @@ async function findEvents(): Promise<Event[]> {
   }
 }
 
-function EventGrid({ events }: { events: Event[] }) {
-  return (
-    <div className="about-card-grid">
-      {events.map((event) => (
-        <EventCard key={event.id} event={event} />
-      ))}
-    </div>
-  )
-}
-
 const count = (n: number) => `${n} ${n === 1 ? 'event' : 'events'}`
 
 export default async function EventsPage() {
@@ -85,7 +75,7 @@ export default async function EventsPage() {
             {upcoming.length > 0 && <p>{count(upcoming.length)}</p>}
           </div>
           {upcoming.length > 0 ? (
-            <EventGrid events={upcoming} />
+            <EventStack events={upcoming} />
           ) : (
             <div className="empty-event">
               <span className="event-bracket" aria-hidden="true">
@@ -110,7 +100,7 @@ export default async function EventsPage() {
               <h2 id="past-events">Past events</h2>
               <p>{count(past.length)}</p>
             </div>
-            <EventGrid events={past} />
+            <EventStack events={past} />
           </div>
         </section>
       )}

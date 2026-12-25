@@ -47,8 +47,10 @@ const fullBleed = new Set([
 
 export const RenderBlocks: React.FC<{
   blocks: Page['layout'][0][]
+  // Home shows events as large stacked cards instead of the moving strip.
+  stackEvents?: boolean
 }> = (props) => {
-  const { blocks } = props
+  const { blocks, stackEvents } = props
 
   const hasBlocks = blocks && Array.isArray(blocks) && blocks.length > 0
 
@@ -64,7 +66,7 @@ export const RenderBlocks: React.FC<{
             if (Block) {
               const rendered = (
                 // @ts-expect-error there may be some mismatch between the expected types here
-                <Block {...block} disableInnerContainer />
+                <Block {...block} disableInnerContainer stackEvents={stackEvents} />
               )
               return fullBleed.has(blockType) ? (
                 <Fragment key={index}>{rendered}</Fragment>

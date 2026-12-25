@@ -5,6 +5,7 @@ import React from 'react'
 
 import type { Event, EventStripBlock as EventStripBlockProps } from '@/payload-types'
 
+import { EventStack } from '@/components/EventStack'
 import { Media } from '@/components/Media'
 import { PauseOffscreen } from '@/heros/Home/PauseOffscreen'
 
@@ -23,6 +24,7 @@ type Tile = {
 // Enough tiles in each half of the moving track to cover a wide screen.
 const minTilesPerHalf = 8
 const secondsPerTile = 7
+const stackLimit = 4
 
 const formatDate = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
@@ -39,7 +41,7 @@ const placeholderTiles: Tile[] = Array.from({ length: 4 }, (_, i) => ({
   description: 'Publish an event in Admin > Events to replace this card.',
 }))
 
-async function findTiles(show: EventStripBlockProps['show']): Promise<Tile[]> {
+async function findEvents(show: EventStripBlockProps['show']) {
   if (!process.env.DATABASE_URL) return []
   try {
     const payload = await getPayload({ config: configPromise })
@@ -59,17 +61,12 @@ async function findTiles(show: EventStripBlockProps['show']): Promise<Tile[]> {
         endDate: true,
         summary: true,
         bannerImage: true,
+        eventType: true,
+        venue: true,
+        registrationForm: true,
       },
     })
-    return selectStripEvents(docs, show).map(({ event, upcoming }) => ({
-      key: String(event.id),
-      href: `/events/${event.slug}`,
-      media: event.bannerImage,
-      // Date only: past events without a known start time are stored at midnight.
-      eyebrow: `${upcoming ? 'Upcoming · ' : ''}${formatDate.format(new Date(event.startDate))}`,
-      title: event.title,
-      description: event.summary,
-    }))
+    return selectStripEvents(docs, show)
   } catch (error) {
     console.warn('[EventStripBlock] Failed to fetch events:', error)
     return []
@@ -112,12 +109,38 @@ function EventTile({ tile, duplicate = false }: { tile: Tile; duplicate?: boolea
 }
 
 // A moving strip of published events, or placeholder cards while there are none.
-export const EventStripBlock: React.FC<EventStripBlockProps & { id?: string }> = async ({
+export const EventStripBlock: React.FC<EventStripBlockProps & { stackEvents?: boolean }> = async ({
   heading,
   intro,
   show,
+  stackEvents,
 }) => {
-  const found = await findTiles(show)
+  const events = await findEvents(show)
+  if (stackEvents && events.length) {
+    return (
+      <section className="section">
+        <div className="container-wide">
+          <div className="section-heading-row">
+            <h2>{heading}</h2>
+            <Link className="button" href="/events">
+              All events
+            </Link>
+          </div>
+          <EventStack events={events.slice(0, stackLimit).map(({ event }) => event)} />
+        </div>
+      </section>
+    )
+  }
+
+  const found: Tile[] = events.map(({ event, upcoming }) => ({
+    key: String(event.id),
+    href: `/events/${event.slug}`,
+    media: event.bannerImage,
+    // Date only: past events without a known start time are stored at midnight.
+    eyebrow: `${upcoming ? 'Upcoming · ' : ''}${formatDate.format(new Date(event.startDate))}`,
+    title: event.title,
+    description: event.summary,
+  }))
   const tiles = found.length ? found : placeholderTiles
   // The track moves by half its width, so it holds an even number of identical sequences.
   const halves = Math.ceil(minTilesPerHalf / tiles.length)

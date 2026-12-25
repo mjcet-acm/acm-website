@@ -15,17 +15,25 @@ export const HeaderClient: React.FC<{ items: NavItem[] }> = ({ items }) => {
   const headerRef = useRef<HTMLElement>(null)
   // Every page opens on an overlay hero, so the first paint matches it before scripts run.
   const [tone, setTone] = useState<HeaderTone>('overlay')
+  const [hidden, setHidden] = useState(false)
   const pathname = usePathname()
 
   useEffect(() => {
     let frame = 0
+    let lastY = window.scrollY
 
     function update() {
       frame = 0
       const header = headerRef.current
       if (!header) return
 
-      const probe = header.getBoundingClientRect().top + header.offsetHeight / 2
+      const y = window.scrollY
+      if (Math.abs(y - lastY) > 4) {
+        setHidden(y > lastY && y > 240)
+        lastY = y
+      }
+
+      const probe = header.offsetTop + header.offsetHeight / 2
       let next: HeaderTone = 'light'
       for (const section of document.querySelectorAll<HTMLElement>('[data-header-tone]')) {
         const rect = section.getBoundingClientRect()
@@ -54,7 +62,7 @@ export const HeaderClient: React.FC<{ items: NavItem[] }> = ({ items }) => {
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
 
   return (
-    <header className="site-header" data-tone={tone} ref={headerRef}>
+    <header className="site-header" data-tone={tone} data-hidden={hidden || undefined} ref={headerRef}>
       <div className="container-wide nav-shell">
         <Link className="brand" href="/" aria-label="MJCET ACM Student Chapter home">
           {/* eslint-disable @next/next/no-img-element */}

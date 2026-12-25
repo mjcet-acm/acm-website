@@ -2,6 +2,7 @@ import React, { cache } from 'react'
 import type { Metadata } from 'next'
 import { draftMode } from 'next/headers'
 import configPromise from '@payload-config'
+import Link from 'next/link'
 import { getPayload } from 'payload'
 
 import type { Event } from '@/payload-types'
@@ -11,7 +12,6 @@ import { eventTypeLabels } from '@/components/EventCard'
 import { formatEventDate, isDateOnly, schemaDate } from '@/components/EventCard/eventDate'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { Media } from '@/components/Media'
-import { PageHero } from '@/components/PageHero'
 import { PayloadRedirects } from '@/components/PayloadRedirects'
 import RichText from '@/components/RichText'
 import { getGoogleCalendarUrl } from '@/utilities/calendar'
@@ -86,6 +86,37 @@ const queryEventBySlug = cache(async ({ slug }: { slug: string }) => {
   }
 })
 
+// The next older published event, or the newest one from the oldest page.
+async function findNextEvent(event: Event) {
+  try {
+    const payload = await getPayload({ config: configPromise })
+    const find = async (older: boolean) =>
+      (
+        await payload.find({
+          collection: 'events',
+          depth: 1,
+          draft: false,
+          limit: 1,
+          overrideAccess: false,
+          pagination: false,
+          sort: '-startDate',
+          where: {
+            and: [
+              { _status: { equals: 'published' } },
+              { id: { not_equals: event.id } },
+              ...(older ? [{ startDate: { less_than: event.startDate } }] : []),
+            ],
+          },
+          select: { title: true, slug: true, summary: true, bannerImage: true },
+        })
+      ).docs[0]
+    return (await find(true)) ?? (await find(false)) ?? null
+  } catch (error) {
+    console.warn('[findNextEvent] Failed to fetch events:', error)
+    return null
+  }
+}
+
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { slug } = await paramsPromise
   const event = await queryEventBySlug({ slug })
@@ -118,6 +149,7 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
   if (!event) return <PayloadRedirects url={url} />
 
   const { title, bannerImage, eventType, startDate, endDate, locationType, venue, summary, content, registrationForm } = event
+  const next = await findNextEvent(event)
   const isPast = isEventOver(event)
   const registrationClosed = hasEventStarted(event)
   const poster = bannerImage && typeof bannerImage === 'object' ? bannerImage : null
@@ -179,37 +211,21 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
 
-      <PageHero title={title}>
-        <p className={styles.heroMeta}>
-          {eventTypeLabels[eventType] ?? eventType} · {formatEventDate(startDate)}
-          {isPast && ' · Past event'}
-        </p>
-      </PageHero>
-
-      <section className="section">
-        <div className={`container-wide ${styles.layout}`}>
-          <div className={styles.main}>
-            {summary && <p className={styles.summary}>{summary}</p>}
-            {content && <RichText className={styles.content} data={content} enableGutter={false} />}
-
-            {form && !registrationClosed && (
-              <section className={styles.register} aria-labelledby="register-heading">
-                <h2 id="register-heading">Register</h2>
-                <p>Fill in the form to reserve your seat. Registration closes when the event starts.</p>
-                <FormBlock form={form as never} enableIntro={false} />
-              </section>
-            )}
-            {form && registrationClosed && !isPast && (
-              <p className={styles.notice}>Registration has closed: the event has started.</p>
-            )}
+      <header className={styles.head} data-header-tone="overlay">
+        {poster && (
+          <div className={styles.tint} aria-hidden="true">
+            <Media resource={poster} htmlElement={null} alt="" fill size="64px" />
           </div>
-
-          <aside className={styles.aside} aria-label="Event details">
-            {poster && (
-              <div className={styles.poster}>
-                <Media resource={poster} htmlElement={null} size="(max-width: 900px) 100vw, 360px" />
-              </div>
-            )}
+        )}
+        <div className="container-wide">
+          <p className={styles.chips}>
+            <span>{eventTypeLabels[eventType] ?? eventType}</span>
+            {isPast && <span>Past event</span>}
+          </p>
+          <h1>{title}</h1>
+          <div className={styles.facts}>
+            {summary && <p className={styles.summary}>{summary}</p>}
+            <div>
             <dl className={styles.details}>
               <div>
                 <dt>{endDate ? 'Starts' : 'Date'}</dt>
@@ -252,9 +268,67 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
                 </svg>
               </a>
             )}
-          </aside>
+            </div>
+          </div>
+          {poster && (
+            <div className={styles.poster}>
+              <Media
+                resource={poster}
+                htmlElement={null}
+                priority
+                size="(max-width: 1220px) 100vw, 1180px"
+              />
+            </div>
+          )}
+        </div>
+      </header>
+
+      <section className="section">
+        <div className="container-wide">
+          <div className={styles.main}>
+            {content && <RichText className={styles.content} data={content} enableGutter={false} />}
+
+            {form && !registrationClosed && (
+              <section className={styles.register} aria-labelledby="register-heading">
+                <h2 id="register-heading">Register</h2>
+                <p>Fill in the form to reserve your seat. Registration closes when the event starts.</p>
+                <FormBlock form={form as never} enableIntro={false} />
+              </section>
+            )}
+            {form && registrationClosed && !isPast && (
+              <p className={styles.notice}>Registration has closed: the event has started.</p>
+            )}
+          </div>
         </div>
       </section>
+
+      {next && (
+        <Link className={styles.next} href={`/events/${next.slug}`} data-header-tone="dark">
+          {typeof next.bannerImage === 'object' && next.bannerImage && (
+            <div className={styles.tint} aria-hidden="true">
+              <Media resource={next.bannerImage} htmlElement={null} alt="" fill size="64px" />
+            </div>
+          )}
+          <div className="container-wide">
+            <div>
+              <p>Next event</p>
+              <h2>{next.title}</h2>
+              <p>{next.summary}</p>
+            </div>
+            {typeof next.bannerImage === 'object' && next.bannerImage && (
+              <div className={styles.nextPoster}>
+                <Media
+                  resource={next.bannerImage}
+                  htmlElement={null}
+                  alt=""
+                  fill
+                  size="(max-width: 900px) 100vw, 420px"
+                />
+              </div>
+            )}
+          </div>
+        </Link>
+      )}
     </article>
   )
 }

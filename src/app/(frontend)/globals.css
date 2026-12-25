@@ -110,6 +110,7 @@
   --input: #cfd8e5;
   --ring: #1360e8;
   --navy: #0b1a33;
+  --font-heavy: var(--font-epilogue), var(--font-geist-sans), sans-serif;
   --navy-deep: #061024;
   --acm-blue: #1a6dff;
   --chart-1: oklch(64.6% 0.222 41.116deg);

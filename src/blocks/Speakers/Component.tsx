@@ -8,7 +8,7 @@ import { cn } from '@/utilities/ui'
 import { initials } from '../initials'
 import styles from './styles.module.css'
 
-// Past speakers in the dark band: portrait or initials, name, then organisation · event · year.
+// Past speakers in the dark band, one row each: portrait or initials, name, organisation and event, year.
 export const SpeakersBlock: React.FC<SpeakersBlockProps> = ({ heading, speakers }) => {
   if (!speakers?.length) return null
 
@@ -16,14 +16,14 @@ export const SpeakersBlock: React.FC<SpeakersBlockProps> = ({ heading, speakers 
     <section className="dark-band" data-header-tone="dark">
       <div className="container-wide dark-band-block">
         <h2>{heading}</h2>
-        <ul className={cn('speaker-grid', speakers.length > 5 && styles.many)}>
+        <ul className={styles.list}>
           {speakers.map((speaker, i) => {
             const photo = typeof speaker.photo === 'object' ? speaker.photo : null
-            const detail = [speaker.organisation, speaker.event, speaker.year]
+            const detail = [speaker.organisation, speaker.event]
               .filter(Boolean)
               .join(' · ')
             return (
-              <li className="speaker-card" key={speaker.id ?? i}>
+              <li key={speaker.id ?? i}>
                 <span className={cn('quote-avatar', styles.avatar)} aria-hidden="true">
                   {photo?.url ? (
                     <Media
@@ -39,7 +39,8 @@ export const SpeakersBlock: React.FC<SpeakersBlockProps> = ({ heading, speakers 
                   )}
                 </span>
                 <strong>{speaker.name}</strong>
-                {detail && <span>{detail}</span>}
+                {detail && <span className={styles.detail}>{detail}</span>}
+                {speaker.year && <span className={styles.year}>{speaker.year}</span>}
               </li>
             )
           })}

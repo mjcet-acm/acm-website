@@ -6,7 +6,7 @@ import type { CallToActionBlock as CTABlockProps } from '@/payload-types'
 import RichText from '@/components/RichText'
 import { resolveHref } from '@/components/Link'
 
-// The dark closing band: heading, one line of text and up to two pill buttons.
+// The bright closing band: heading, one line of text and up to two pill buttons.
 export const CallToActionBlock: React.FC<CTABlockProps> = ({ links, richText }) => {
   const buttons = (links ?? []).flatMap(({ link }, i) => {
     const href = resolveHref(link)
@@ -15,11 +15,11 @@ export const CallToActionBlock: React.FC<CTABlockProps> = ({ links, richText }) 
   if (!richText && !buttons.length) return null
 
   return (
-    <section className="dark-band" data-header-tone="dark">
-      <div className="container-wide join-block">
+    <section className="cta-band" data-header-tone="dark">
+      <div className="container-wide cta-inner">
         {richText && <RichText data={richText} enableGutter={false} enableProse={false} />}
         {buttons.length > 0 && (
-          <div className="join-actions">
+          <div className="cta-actions">
             {buttons.map((link) => (
               <Link
                 className={`button ${link.appearance === 'outline' ? 'button-outline-light' : 'button-light'}`}

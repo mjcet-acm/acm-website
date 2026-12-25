@@ -6,6 +6,7 @@ import { SocialIcon } from '@/components/SocialIcon'
 import { toNavItems } from '@/Header/navItems'
 
 import { footerFallback } from './fallback'
+import { FooterCta } from './FooterCta'
 
 export async function Footer() {
   const [footerData, headerData] = await Promise.all([
@@ -24,6 +25,7 @@ export async function Footer() {
 
   return (
     <footer className="site-footer" data-header-tone="dark">
+      <FooterCta />
       <div className="container-wide footer-main">
         <Link className="footer-wordmark" href="/" aria-label="MJCET ACM Student Chapter home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -84,6 +86,9 @@ export async function Footer() {
           </a>
         </div>
       </div>
+      <p className="footer-giant" aria-hidden="true">
+        MJCET ACM
+      </p>
     </footer>
   )
 }

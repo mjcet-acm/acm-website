@@ -72,7 +72,7 @@ test.describe('Redesigned public site', () => {
   }) => {
     await page.goto(base)
     await expect(page.locator('.hero-home h1')).toBeVisible()
-    await expect(page.locator('.photo-strip .photo-tile').first()).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Recent events' })).toBeVisible()
     for (const name of ['Join the mailing list', 'Join the community chat']) {
       await expect(page.getByRole('link', { name }).first()).toHaveAttribute('href', '/contact')
     }

@@ -4,10 +4,10 @@ import type { CSSProperties } from 'react'
 import type { SponsorsBlock as SponsorsBlockProps } from '@/payload-types'
 
 import { CMSLink } from '@/components/Link'
+import { PauseOffscreen } from '@/heros/Home/PauseOffscreen'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { cn } from '@/utilities/ui'
 
-import { ImagePlaceholder } from '../ImagePlaceholder'
 import { brandColor, logoHeight } from './logoHeight'
 import styles from './styles.module.css'
 
@@ -18,8 +18,8 @@ function SponsorMark({ sponsor }: { sponsor: Sponsor }) {
   const logo = typeof sponsor.logo === 'object' ? sponsor.logo : null
   if (!logo?.url) {
     return (
-      <span className={styles.logoPlaceholder}>
-        <ImagePlaceholder label={sponsor.name} />
+      <span className={styles.name} aria-hidden="true">
+        {sponsor.name}
       </span>
     )
   }
@@ -48,34 +48,48 @@ export const SponsorsBlock: React.FC<SponsorsBlockProps> = ({
   link,
 }) => {
   if (!sponsors?.length) return null
+  // The track moves by half its width, so it holds an even number of identical lists.
+  const copies = Math.ceil(8 / sponsors.length) * 2
   const showLink = Boolean(enableLink && link?.label)
 
   return (
-    <section className="section">
-      <div className="container-wide centered-copy">
+    <section className={`section ${styles.section}`}>
+      <PauseOffscreen />
+      <div className="container-wide">
         <h2>{heading}</h2>
       </div>
-      <ul className="container-wide sponsor-grid">
-        {sponsors.map((sponsor, i) => (
-          <li key={sponsor.id ?? i}>
-            {sponsor.url ? (
-              <a
-                className="sponsor-card"
-                href={sponsor.url}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`Visit ${sponsor.name}`}
-              >
-                <SponsorMark sponsor={sponsor} />
-              </a>
-            ) : (
-              <span className="sponsor-card" role="img" aria-label={sponsor.name}>
-                <SponsorMark sponsor={sponsor} />
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
+      <div className={`photo-strip ${styles.strip}`}>
+        <div className="photo-track">
+          {Array.from({ length: copies }, (_, copy) => (
+            <ul
+              className={`photo-sequence ${styles.sequence}`}
+              aria-hidden={copy > 0 || undefined}
+              key={copy}
+            >
+              {sponsors.map((sponsor, i) => (
+                <li key={sponsor.id ?? i}>
+                  {sponsor.url ? (
+                    <a
+                      className="sponsor-card"
+                      href={sponsor.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Visit ${sponsor.name}`}
+                      tabIndex={copy > 0 ? -1 : undefined}
+                    >
+                      <SponsorMark sponsor={sponsor} />
+                    </a>
+                  ) : (
+                    <span className="sponsor-card" role="img" aria-label={sponsor.name}>
+                      <SponsorMark sponsor={sponsor} />
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
       {(note || showLink) && (
         <p className="container-wide sponsor-note">
           {note}

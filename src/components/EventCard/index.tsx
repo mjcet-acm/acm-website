@@ -17,16 +17,17 @@ export const eventTypeLabels: Record<Event['eventType'], string> = {
   symposium: 'Symposium',
 }
 
-// One event in the events grid: poster, title, date and venue, summary. The whole card is the link.
+export const eventStatusLabel = (
+  event: Pick<Event, 'startDate' | 'endDate' | 'registrationForm'>,
+): string | null => {
+  if (!hasEventStarted(event)) return event.registrationForm ? 'Registration open' : null
+  return isEventOver(event) ? null : 'Happening now'
+}
+
+// One event in the search results: poster, title, date and venue, summary. The whole card is the link.
 export const EventCard: React.FC<{ event: Event }> = ({ event }) => {
-  const { title, slug, bannerImage, eventType, startDate, venue, summary, registrationForm } = event
-  const status = !hasEventStarted(event)
-    ? registrationForm
-      ? 'Registration open'
-      : null
-    : !isEventOver(event)
-      ? 'Happening now'
-      : null
+  const { title, slug, bannerImage, eventType, startDate, venue, summary } = event
+  const status = eventStatusLabel(event)
 
   return (
     <article className={`about-card ${styles.card}`}>
