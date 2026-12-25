@@ -6,6 +6,7 @@ import React from 'react'
 import type { Event, EventStripBlock as EventStripBlockProps } from '@/payload-types'
 
 import { EventStack } from '@/components/EventStack'
+import { SectionHead } from '@/components/lucenta/ui'
 import { Media } from '@/components/Media'
 import { PauseOffscreen } from '@/heros/Home/PauseOffscreen'
 
@@ -118,15 +119,12 @@ export const EventStripBlock: React.FC<EventStripBlockProps & { stackEvents?: bo
   const events = await findEvents(show)
   if (stackEvents && events.length) {
     return (
-      <section className="section">
-        <div className="container-wide">
-          <div className="section-heading-row">
-            <h2>{heading}</h2>
-            <Link className="button" href="/events">
-              All events
-            </Link>
+      <section className="l-section">
+        <div className="l-shell">
+          <SectionHead title={heading} link={{ label: 'All events', href: '/events' }} />
+          <div className="mt-[clamp(2.5rem,5vw,4.5rem)]">
+            <EventStack events={events.slice(0, stackLimit).map(({ event }) => event)} />
           </div>
-          <EventStack events={events.slice(0, stackLimit).map(({ event }) => event)} />
         </div>
       </section>
     )

@@ -1,37 +1,6 @@
-.reel {
-  overflow: clip;
-}
-
-.frame {
-  position: relative;
-  height: clamp(24rem, 92svh, 60rem);
-  overflow: hidden;
-  background: var(--navy);
-}
-
-.frame img,
 .scatter img,
 .disc img {
   object-fit: cover;
-}
-
-.frame picture + picture {
-  animation: swap 12s ease-in-out infinite;
-}
-
-.reel[data-paused] .frame picture + picture {
-  animation-play-state: paused;
-}
-
-@keyframes swap {
-  0%,
-  42% {
-    opacity: 0;
-  }
-  50%,
-  92% {
-    opacity: 1;
-  }
 }
 
 .drift {
@@ -133,12 +102,6 @@
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .frame {
-      animation: grow linear both;
-      animation-timeline: view();
-      animation-range: entry 10% cover 45%;
-    }
-
     .ticker {
       animation: slide linear both;
       animation-timeline: view();
@@ -164,19 +127,6 @@
     flex-wrap: wrap;
     width: auto;
     font-size: clamp(3rem, 9vw, 8rem);
-  }
-
-  .frame picture + picture {
-    display: none;
-  }
-}
-
-@keyframes grow {
-  from {
-    clip-path: inset(9% 14% round 3rem);
-  }
-  to {
-    clip-path: inset(0 0 round 0);
   }
 }
 

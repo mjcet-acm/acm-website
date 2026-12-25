@@ -1,11 +1,12 @@
 # Design
 
-Pinned brief: the "website2026" base in ACM blue and navy, with Lucenta, Structa and Galley editorial sections built on top (see `docs/THIRD_PARTY.md`). Keep the home hero, the thesis sentence and the team accordion as they are.
+Pinned brief: Lucenta's design ported directly in ACM blue and navy (`lucenta.css`, `src/components/lucenta/`), with Galley editorial's statement, split and chapters on About (`galley.css`) and Structa-style sliding text, scattered photos, pinned panels and footer name. See `docs/THIRD_PARTY.md`. Keep the home hero, the thesis sentence and the team accordion from the earlier "website2026" design.
 
 ## Type
 - Display: Instrument Serif 400 (`--font-instrument-serif`), tight tracking (-0.035 to -0.05em) for headings, hero and thesis.
-- Body and UI: Geist Sans; Geist Mono for small uppercase labels and the hero glyphs.
+- Geist Mono for small uppercase labels and the hero glyphs.
 
+- Body: Mona Sans. Galley sections: Bodoni Moda.
 - Heavy display: Epilogue 800 (`--font-heavy`) for section headings, page titles, event cards and pages, initiative rows, quotes and the footer. Instrument Serif stays on the hero, thesis, team, numerals and card titles.
 
 ## Colour (tokens in `src/app/(frontend)/globals.css`)

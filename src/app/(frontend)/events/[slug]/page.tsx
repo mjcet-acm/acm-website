@@ -1,7 +1,8 @@
-import React, { cache } from 'react'
+import React, { cache, type CSSProperties } from 'react'
 import type { Metadata } from 'next'
 import { draftMode } from 'next/headers'
 import configPromise from '@payload-config'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { getPayload } from 'payload'
 
@@ -10,6 +11,8 @@ import type { Event } from '@/payload-types'
 import { FormBlock } from '@/blocks/Form/Component'
 import { eventTypeLabels } from '@/components/EventCard'
 import { formatEventDate, isDateOnly, schemaDate } from '@/components/EventCard/eventDate'
+import { Poster } from '@/components/lucenta/EventIndex'
+import { LinkButton, Roll } from '@/components/lucenta/ui'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { Media } from '@/components/Media'
 import { PayloadRedirects } from '@/components/PayloadRedirects'
@@ -18,9 +21,9 @@ import { getGoogleCalendarUrl } from '@/utilities/calendar'
 import { eventEnd, hasEventStarted, isEventOver } from '@/utilities/eventStatus'
 import { getImageURL } from '@/utilities/generateMeta'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { posterColor } from '@/utilities/posterColor'
+import { cn } from '@/utilities/ui'
 import { getServerSideURL } from '@/utilities/getURL'
-
-import styles from './page.module.css'
 
 // Re-render at least every minute so the form disappears soon after the event starts.
 export const revalidate = 60
@@ -148,8 +151,23 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
 
   if (!event) return <PayloadRedirects url={url} />
 
-  const { title, bannerImage, eventType, startDate, endDate, locationType, venue, summary, content, registrationForm } = event
+  const {
+    title,
+    bannerImage,
+    eventType,
+    startDate,
+    endDate,
+    locationType,
+    venue,
+    summary,
+    content,
+    registrationForm,
+  } = event
   const next = await findNextEvent(event)
+  const [tint, nextTint] = await Promise.all([
+    posterColor(bannerImage),
+    posterColor(next?.bannerImage),
+  ])
   const isPast = isEventOver(event)
   const registrationClosed = hasEventStarted(event)
   const poster = bannerImage && typeof bannerImage === 'object' ? bannerImage : null
@@ -162,6 +180,13 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
     startDate,
     endDate,
   })
+
+  const facts: { label: string; value: string; dateTime?: string }[] = [
+    { label: endDate ? 'Starts' : 'Date', value: formatEventDate(startDate), dateTime: startDate },
+    ...(endDate ? [{ label: 'Ends', value: formatEventDate(endDate), dateTime: endDate }] : []),
+    ...(venue ? [{ label: 'Venue', value: venue }] : []),
+    ...(locationType ? [{ label: 'Format', value: locationLabels[locationType] }] : []),
+  ]
 
   // JSON-LD structured data for Google Search (schema.org/Event)
   const jsonLd = {
@@ -211,119 +236,124 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
 
-      <header className={styles.head} data-header-tone="overlay">
-        {poster && (
-          <div className={styles.tint} aria-hidden="true">
-            <Media resource={poster} htmlElement={null} alt="" fill size="64px" />
-          </div>
-        )}
-        <div className="container-wide">
-          <p className={styles.chips}>
-            <span>{eventTypeLabels[eventType] ?? eventType}</span>
-            {isPast && <span>Past event</span>}
-          </p>
-          <h1>{title}</h1>
-          <div className={styles.facts}>
-            {summary && <p className={styles.summary}>{summary}</p>}
-            <div>
-            <dl className={styles.details}>
-              <div>
-                <dt>{endDate ? 'Starts' : 'Date'}</dt>
-                <dd>
-                  <time dateTime={startDate}>{formatEventDate(startDate)}</time>
-                </dd>
-              </div>
-              {endDate && (
-                <div>
-                  <dt>Ends</dt>
-                  <dd>
-                    <time dateTime={endDate}>{formatEventDate(endDate)}</time>
+      <header
+        className={cn('l-on-tint l-case-head', `l-ink-${tint.ink}`)}
+        style={{ '--tint': tint.color } as CSSProperties}
+        data-header-tone={tint.ink === 'light' ? 'dark' : 'light'}
+      >
+        <div className="l-shell pt-[calc(var(--header-h)+clamp(2rem,5vw,4.5rem))]">
+          <Link href="/events" className="l-rise inline-flex items-center gap-2 font-medium">
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            <Roll text="All events" />
+          </Link>
+          <ul className="l-rise mt-[clamp(2rem,4vw,3rem)] flex flex-wrap gap-2">
+            <li className="l-chip l-chip-sm">{eventTypeLabels[eventType] ?? eventType}</li>
+            {isPast && <li className="l-chip l-chip-sm">Past event</li>}
+          </ul>
+          <h1 className="l-display l-case-title mt-[clamp(1.75rem,3vw,2.75rem)]">
+            <span className="l-mask-line">
+              <span>{title}</span>
+            </span>
+          </h1>
+          <div className="l-rise mt-[clamp(2.5rem,5vw,4.5rem)] grid gap-10 lg:grid-cols-12">
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:col-span-6">
+              {facts.map(({ label, value, dateTime }) => (
+                <div key={label}>
+                  <dt className="l-meta">{label}</dt>
+                  <dd className="mt-1 font-medium">
+                    {dateTime ? <time dateTime={dateTime}>{value}</time> : value}
                   </dd>
                 </div>
-              )}
-              {venue && (
-                <div>
-                  <dt>Venue</dt>
-                  <dd>{venue}</dd>
-                </div>
-              )}
-              {locationType && (
-                <div>
-                  <dt>Format</dt>
-                  <dd>{locationLabels[locationType]}</dd>
-                </div>
-              )}
+              ))}
             </dl>
-            {!isPast && (
-              <a className="button" href={googleCalendarUrl} target="_blank" rel="noopener noreferrer">
-                Add to Google Calendar
-                <svg className="external-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path
-                    d="M4 12 12 4M5.5 4H12v6.5"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </a>
-            )}
+            <div className="lg:col-span-6">
+              <p className="l-lead">{summary}</p>
+              {!isPast && (
+                <LinkButton
+                  href={googleCalendarUrl}
+                  label="Add to Google Calendar"
+                  ghost
+                  newTab
+                  className="mt-8"
+                />
+              )}
             </div>
           </div>
-          {poster && (
-            <div className={styles.poster}>
-              <Media
-                resource={poster}
-                htmlElement={null}
-                priority
-                size="(max-width: 1220px) 100vw, 1180px"
-              />
-            </div>
-          )}
         </div>
       </header>
 
-      <section className="section">
-        <div className="container-wide">
-          <div className={styles.main}>
-            {content && <RichText className={styles.content} data={content} enableGutter={false} />}
+      {poster && (
+        <div className="l-case-cover" style={{ '--tint': tint.color } as CSSProperties}>
+          <div
+            className="l-media l-cover-frame"
+            style={{ aspectRatio: `${poster.width ?? 4} / ${poster.height ?? 3}` }}
+          >
+            <Media
+              resource={poster}
+              htmlElement={null}
+              fill
+              priority
+              size="(max-width: 1220px) 100vw, 1180px"
+            />
+          </div>
+        </div>
+      )}
 
+      {(content || form) && (
+        <section className="l-shell l-section" aria-label="About the event">
+          <div className="mx-auto max-w-[44rem]">
+            {content && (
+              <RichText
+                className="l-prose l-case-prose"
+                data={content}
+                enableGutter={false}
+                enableProse={false}
+              />
+            )}
             {form && !registrationClosed && (
-              <section className={styles.register} aria-labelledby="register-heading">
-                <h2 id="register-heading">Register</h2>
-                <p>Fill in the form to reserve your seat. Registration closes when the event starts.</p>
+              <section
+                className="mt-16 border-t border-line pt-8"
+                aria-labelledby="register-heading"
+              >
+                <h2 id="register-heading" className="l-display l-display-md">
+                  Register
+                </h2>
+                <p className="mt-4 mb-8 text-mute">
+                  Fill in the form to reserve your seat. Registration closes when the event starts.
+                </p>
                 <FormBlock form={form as never} enableIntro={false} />
               </section>
             )}
             {form && registrationClosed && !isPast && (
-              <p className={styles.notice}>Registration has closed: the event has started.</p>
+              <p className="mt-12 border-t border-line pt-6 text-mute">
+                Registration has closed: the event has started.
+              </p>
             )}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {next && (
-        <Link className={styles.next} href={`/events/${next.slug}`} data-header-tone="dark">
-          {typeof next.bannerImage === 'object' && next.bannerImage && (
-            <div className={styles.tint} aria-hidden="true">
-              <Media resource={next.bannerImage} htmlElement={null} alt="" fill size="64px" />
-            </div>
-          )}
-          <div className="container-wide">
-            <div>
-              <p>Next event</p>
-              <h2>{next.title}</h2>
-              <p>{next.summary}</p>
+        <Link
+          href={`/events/${next.slug}`}
+          className={cn('l-on-tint l-next group block', `l-ink-${nextTint.ink}`)}
+          style={{ '--tint': nextTint.color } as CSSProperties}
+          data-header-tone={nextTint.ink === 'light' ? 'dark' : 'light'}
+        >
+          <div className="l-shell grid items-end gap-10 py-[clamp(4rem,9vw,9rem)] lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <p className="inline-flex items-center gap-2 font-medium">
+                Next event
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </p>
+              <p className="l-display l-display-xxl mt-6">{next.title}</p>
+              <p className="l-subhead mt-4 text-[clamp(1.2rem,0.9rem+1.2vw,2rem)]">
+                {next.summary}
+              </p>
             </div>
             {typeof next.bannerImage === 'object' && next.bannerImage && (
-              <div className={styles.nextPoster}>
-                <Media
-                  resource={next.bannerImage}
-                  htmlElement={null}
-                  alt=""
-                  fill
-                  size="(max-width: 900px) 100vw, 420px"
-                />
+              <div className="l-media l-next-media l-poster-whole lg:col-span-5">
+                <Poster poster={next.bannerImage} size="(max-width: 1024px) 100vw, 40vw" />
               </div>
             )}
           </div>

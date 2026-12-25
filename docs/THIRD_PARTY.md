@@ -2,7 +2,9 @@
 
 ## Lucenta (https://github.com/xocothemes/lucenta)
 
-Event cards, expanding photo, initiative rows, quotes, event pages, buttons, header and menu are adapted from it.
+Its stylesheet is ported as `src/app/(frontend)/lucenta.css`, and its header, menu, footer, showcase, manifesto,
+counters, project cards, work index, case study, services list, marquee, testimonial, awards table, contact layout and
+motion script as React components.
 
 ```
 MIT License
@@ -30,7 +32,7 @@ SOFTWARE.
 
 ## Galley Astro editorial starter (https://github.com/fictiontribe/galley)
 
-The numbered story steps and staggered photo cards are adapted from it.
+Its statement, split editorial and chapters sections are ported, with their styles in `src/app/(frontend)/galley.css`.
 
 ```
 MIT License
@@ -58,5 +60,5 @@ SOFTWARE.
 
 ## Structa (https://github.com/Flowmance/structa-astro-theme)
 
-The sliding text, scattered photos, pinned cards and footer name are modelled on it. No Structa code or images are
+The sliding text, scattered photos, full-screen pinned panels and footer name are modelled on it. No Structa code or images are
 included; its licence does not allow redistributing the theme.

@@ -1,39 +1,14 @@
-.section[data-paused] :global(.photo-track) {
-  animation-play-state: paused;
-}
-
-.strip {
-  margin-top: 1.5rem;
-}
-
-.sequence {
-  align-items: center;
-  gap: clamp(3rem, 7vw, 6rem);
-  margin: 0;
-  padding: 0 clamp(3rem, 7vw, 6rem) 0 0;
-  list-style: none;
-}
-
-.name {
-  font-family: var(--font-heavy);
-  font-size: clamp(2.2rem, 5vw, 4.25rem);
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.05em;
-  white-space: nowrap;
-}
-
 /* Dark theme: a light mask at rest, and brand colours lifted so dark marks stay visible. */
-:global([data-theme='dark']) :global(.sponsor-card) .mark {
+:global([data-theme='dark']) .mark {
   background-color: rgb(238 242 248 / 0.5);
 }
 
-:global([data-theme='dark']) :global(.sponsor-card:focus-visible) .mark {
+:global([data-theme='dark']) a:focus-visible .mark {
   background-color: color-mix(in srgb, var(--logo-color) 55%, white);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  :global([data-theme='dark']) :global(.sponsor-card:hover) .mark {
+  :global([data-theme='dark']) a:hover .mark {
     background-color: color-mix(in srgb, var(--logo-color) 55%, white);
   }
 }

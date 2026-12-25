@@ -2,9 +2,9 @@ import React from 'react'
 
 import type { Media as MediaType, Page } from '@/payload-types'
 
+import { Showcase } from '@/components/lucenta/Showcase'
 import { Media } from '@/components/Media'
 
-import { PauseOffscreen } from './PauseOffscreen'
 import styles from './HomePhotos.module.css'
 
 const words = ['Promoting computing', 'building community', 'learning by doing']
@@ -21,16 +21,7 @@ export const HomePhotos: React.FC<{ photos: Page['hero']['letterPhotos'] }> = ({
 
   return (
     <>
-      {wide.length > 0 && (
-        <section className={styles.reel} data-header-tone="overlay" aria-label="Chapter photos">
-          <PauseOffscreen />
-          <div className={styles.frame}>
-            {wide.map((photo) => (
-              <Media key={photo.id} resource={photo} htmlElement={null} fill size="100vw" />
-            ))}
-          </div>
-        </section>
-      )}
+      <Showcase photos={wide} />
       <section className={styles.drift} aria-label="Life in the chapter">
         <p className={styles.ticker}>
           {words.map((word, i) => (

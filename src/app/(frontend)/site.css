@@ -2457,44 +2457,6 @@ body:has(.admin-bar.block) {
   margin-top: 0;
 }
 
-/* Large closing link above the footer. */
-.footer-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.18em;
-  margin-block: clamp(1.5rem, 5vw, 4rem) clamp(3rem, 7vw, 6rem);
-  font-family: var(--font-heavy);
-  font-size: clamp(3.75rem, 13vw, 10.5rem);
-  font-weight: 800;
-  line-height: 0.9;
-  letter-spacing: -0.065em;
-}
-
-.footer-cta > span {
-  display: grid;
-  width: 0.62em;
-  aspect-ratio: 1;
-  place-items: center;
-  border-radius: 999px;
-  background: #1360e8;
-  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.footer-cta svg {
-  width: 0.34em;
-  height: 0.34em;
-}
-
-.footer-cta:hover > span {
-  transform: rotate(45deg);
-}
-
-.footer-cta:focus-visible {
-  border-radius: 0.5rem;
-  outline: 3px solid white;
-  outline-offset: 0.4rem;
-}
-
 /* Heavy display type for the adapted sections. The home hero, thesis sentence and team keep the serif. */
 .section h2,
 .dark-band h2,
@@ -2609,8 +2571,9 @@ body:has(.admin-bar.block) {
 
 /* The chapter's name across the whole footer, cut by the page edge. */
 .footer-giant {
-  margin: clamp(2rem, 5vw, 4rem) 0 -0.24em;
-  color: rgb(255 255 255 / 0.12);
+  margin: 0;
+  padding-block: 0.1em 0;
+  color: white;
   font-family: var(--font-heavy);
   font-size: 17.5vw;
   font-weight: 800;
@@ -2702,4 +2665,10 @@ body:has(.admin-bar.block) {
   to {
     translate: 0 5%;
   }
+}
+
+/* Every page shares the ported header's side margins; the thesis sentence keeps its narrower measure. */
+.container-wide:not(.thesis) {
+  width: min(110rem, 100%);
+  padding-inline: var(--gutter);
 }

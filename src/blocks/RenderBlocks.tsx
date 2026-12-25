@@ -68,7 +68,10 @@ export const RenderBlocks: React.FC<{
                 // @ts-expect-error there may be some mismatch between the expected types here
                 <Block {...block} disableInnerContainer stackEvents={stackEvents} />
               )
-              return fullBleed.has(blockType) ? (
+              const wide =
+                fullBleed.has(blockType) ||
+                (blockType === 'content' && block.appearance !== 'default')
+              return wide ? (
                 <Fragment key={index}>{rendered}</Fragment>
               ) : (
                 <div className="my-16" key={index}>

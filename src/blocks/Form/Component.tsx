@@ -1,11 +1,12 @@
 'use client'
 import type { FormFieldBlock, Form as FormType } from '@payloadcms/plugin-form-builder/types'
 
+import { ArrowRight } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import React, { useCallback, useState } from 'react'
 import { useForm, FormProvider } from 'react-hook-form'
 import RichText from '@/components/RichText'
-import { Button } from '@/components/ui/button'
+import { Roll } from '@/components/lucenta/ui'
 import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
 
 import { fields } from './fields'
@@ -121,7 +122,7 @@ export const FormBlock: React.FC<
       {enableIntro && introContent && !hasSubmitted && (
         <RichText className="mb-8 lg:mb-10" data={introContent} enableGutter={false} />
       )}
-      <div className="rounded-[1rem] border border-border bg-card p-5 shadow-[0_15px_40px_rgb(11_26_51/0.05)] sm:p-8">
+      <div>
         <FormProvider {...formMethods}>
           {!isLoading && hasSubmitted && confirmationType === 'message' && (
             <RichText data={confirmationMessage} />
@@ -171,15 +172,12 @@ export const FormBlock: React.FC<
                 {...register(HONEYPOT_FIELD as never)}
               />
 
-              <Button
-                className="mt-8 h-12 rounded-full px-6 font-bold"
-                disabled={isLoading}
-                form={formID}
-                type="submit"
-                variant="default"
-              >
-                {submitButtonLabel}
-              </Button>
+              <button className="l-btn mt-10" disabled={isLoading} form={formID} type="submit">
+                <Roll text={submitButtonLabel || 'Submit'} />
+                <span className="l-btn-dot">
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </span>
+              </button>
             </form>
           )}
         </FormProvider>

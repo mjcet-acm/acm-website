@@ -45,14 +45,15 @@ test.describe('Redesigned public site', () => {
   }) => {
     const page = await browser.newPage({ viewport: { width: 375, height: 800 } })
     await page.goto(`${base}/about`)
-    const toggle = page.locator('.mobile-nav-toggle')
+    const toggle = page.getByRole('button', { name: 'Menu', exact: true })
+    const menu = page.getByRole('dialog', { name: 'Menu' })
     await toggle.click()
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await expect(menu).toBeVisible()
     for (const name of ['About', 'Events', 'Team', 'Initiatives', 'Contact']) {
-      await expect(page.locator('.mobile-nav-panel').getByRole('link', { name })).toBeVisible()
+      await expect(menu.getByRole('link', { name })).toBeVisible()
     }
     await page.keyboard.press('Escape')
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(menu).toBeHidden()
     await expect(toggle).toBeFocused()
     await page.close()
   })

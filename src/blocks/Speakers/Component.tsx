@@ -2,50 +2,26 @@ import React from 'react'
 
 import type { SpeakersBlock as SpeakersBlockProps } from '@/payload-types'
 
-import { Media } from '@/components/Media'
-import { cn } from '@/utilities/ui'
-
-import { initials } from '../initials'
-import styles from './styles.module.css'
-
-// Past speakers in the dark band, one row each: portrait or initials, name, organisation and event, year.
+// Lucenta's awards table: name, organisation, event and year on one ruled row.
+// shortcut: speaker photos are not shown; add a portrait column once the chapter has some.
 export const SpeakersBlock: React.FC<SpeakersBlockProps> = ({ heading, speakers }) => {
   if (!speakers?.length) return null
 
   return (
-    <section className="dark-band" data-header-tone="dark">
-      <div className="container-wide dark-band-block">
-        <h2>{heading}</h2>
-        <ul className={styles.list}>
-          {speakers.map((speaker, i) => {
-            const photo = typeof speaker.photo === 'object' ? speaker.photo : null
-            const detail = [speaker.organisation, speaker.event]
-              .filter(Boolean)
-              .join(' · ')
-            return (
-              <li key={speaker.id ?? i}>
-                <span className={cn('quote-avatar', styles.avatar)} aria-hidden="true">
-                  {photo?.url ? (
-                    <Media
-                      htmlElement={null}
-                      resource={photo}
-                      alt=""
-                      fill
-                      size="56px"
-                      imgClassName="object-cover"
-                    />
-                  ) : (
-                    initials(speaker.name)
-                  )}
-                </span>
-                <strong>{speaker.name}</strong>
-                {detail && <span className={styles.detail}>{detail}</span>}
-                {speaker.year && <span className={styles.year}>{speaker.year}</span>}
-              </li>
-            )
-          })}
-        </ul>
-      </div>
+    <section className="l-shell l-section">
+      <h2 className="l-display l-display-lg l-reveal">{heading}</h2>
+      <ul className="mt-12 border-t border-line">
+        {speakers.map((speaker, i) => (
+          <li className="l-award l-reveal" key={speaker.id ?? i}>
+            <span className="l-award-name l-display text-[clamp(1.2rem,0.95rem+0.8vw,1.75rem)]">
+              {speaker.name}
+            </span>
+            <span className="l-award-body text-ink-2">{speaker.organisation}</span>
+            <span className="l-award-project font-medium">{speaker.event}</span>
+            <span className="l-award-year l-meta text-right">{speaker.year}</span>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
