@@ -7,7 +7,8 @@ import { draftMode } from 'next/headers'
 import React from 'react'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
-import { Manifesto } from '@/components/lucenta/Manifesto'
+import { Figures } from '@/components/lucenta/Figures'
+import { NextEvent } from '@/components/lucenta/NextEvent'
 import { HomePhotos } from '@/heros/Home/HomePhotos'
 import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
@@ -36,7 +37,7 @@ export async function generateStaticParams() {
     const params = pages.docs
       ?.filter((doc) => {
         // These slugs only hold the editable heading of their own route.
-        return !['home', 'events', 'team'].includes(doc.slug ?? '')
+        return !['home', 'events', 'team', 'gallery'].includes(doc.slug ?? '')
       })
       .map(({ slug }) => {
         return { slug }
@@ -82,9 +83,10 @@ export default async function Page({ params: paramsPromise }: Args) {
       <RenderHero {...hero} />
       {hero?.type === 'home' ? (
         <>
+          <NextEvent />
           <RenderBlocks blocks={layout.slice(0, 1)} />
           <HomePhotos photos={hero.letterPhotos} />
-          <Manifesto />
+          <Figures />
           <RenderBlocks blocks={layout.slice(1)} stackEvents />
         </>
       ) : formAt > 0 && layout[formAt - 1].blockType === 'content' ? (

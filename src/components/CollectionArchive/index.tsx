@@ -8,7 +8,7 @@ export type Props = {
 
 export const CollectionArchive: React.FC<Props> = ({ posts }) => {
   return (
-    <div className="container-wide about-card-grid">
+    <div className="l-shell grid gap-x-6 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
       {posts?.map((result, index) =>
         typeof result === 'object' && result !== null ? (
           <Card doc={result} relationTo="posts" showCategories key={result.slug ?? index} />

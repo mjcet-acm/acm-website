@@ -5,6 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 
 import { pastEvents } from '@/content/events'
 import { people } from '@/content/people'
+import { seedGallery } from '@/content/seedGallery'
 import { seedRedesign } from '@/content/seedRedesign'
 import { up as chapterPages } from '@/migrations/20261203_180000_chapter_pages'
 import config from '@/payload.config'
@@ -69,6 +70,39 @@ describe('redesign content migration', () => {
         /(Sponsor|Speaker|Person|Initiative) name|Add a (quote|short)/,
       )
     }
+  }, 120_000)
+
+  it('adds the gallery and questions once, and leaves unpublished edits alone', async () => {
+    await seed()
+    await seedGallery({ payload, req })
+    await seedGallery({ payload, req })
+
+    expect(await count('pages')).toBe(slugs.length + 1)
+    const contact = await page('contact')
+    expect(contact.layout.filter(({ blockType }) => blockType === 'faq')).toHaveLength(1)
+    const header = await payload.findGlobal({ slug: 'header', req })
+    expect(header.navItems?.map(({ link }) => link.url)).toEqual([
+      '/about',
+      '/events',
+      '/team',
+      '/gallery',
+      '/initiatives',
+      '/contact',
+    ])
+
+    const layout = contact.layout.filter(({ blockType }) => blockType !== 'faq')
+    await payload.update({ collection: 'pages', id: contact.id, data: { layout }, req, context })
+    await payload.update({
+      collection: 'pages',
+      id: contact.id,
+      data: { title: 'Unfinished' },
+      draft: true,
+      req,
+      context,
+    })
+    await seedGallery({ payload, req })
+    expect((await page('contact')).title).toBe('Contact')
+    expect((await page('contact')).layout.some(({ blockType }) => blockType === 'faq')).toBe(false)
   }, 120_000)
 
   it('replaces the untouched pages of the previous version', async () => {

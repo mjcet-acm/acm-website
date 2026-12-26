@@ -1,13 +1,6 @@
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
-import React, { type CSSProperties } from 'react'
-
-import { LinkButton } from './ui'
-
-const words =
-  'We are the ACM student chapter of Muffakham Jah College. We promote interdisciplinary computing and professional development on campus, through workshops, contests, talks and projects students build together.'.split(
-    ' ',
-  )
+import React from 'react'
 
 // Counted from what is published, so the numbers stay true as officers add events and people.
 async function figures() {
@@ -24,41 +17,31 @@ async function figures() {
         overrideAccess: false,
         pagination: false,
         where: { and: [published, { tier: { not_equals: 'faculty' } }] },
-        select: { academicYear: true },
+        select: { academicYear: true, name: true },
       }),
     ])
     const committees = new Set(team.docs.map((m) => m.academicYear).filter(Boolean))
+    // One person may have a record for each year they served.
+    const students = new Set(team.docs.map((m) => m.name.trim().toLowerCase()))
     return [
       years,
       { value: events.totalDocs, label: 'Events on record' },
       { value: committees.size, label: 'Committees listed' },
-      { value: team.docs.length, label: 'Student roles filled' },
+      { value: students.size, label: 'Student members' },
     ].filter(({ value }) => value > 0)
   } catch (error) {
-    console.warn('[Manifesto] Failed to count:', error)
+    console.warn('[Figures] Failed to count:', error)
     return [years]
   }
 }
 
-// Lucenta's paragraph that lights up word by word, and its row of counters.
-export async function Manifesto() {
+// Lucenta's row of counters.
+export async function Figures() {
   return (
-    <section className="l-section" aria-label="About the chapter">
-      <div className="l-shell">
-        <p
-          className="l-display l-manifesto max-w-[30ch]"
-          data-words
-          style={{ '--n': words.length } as CSSProperties}
-        >
-          {words.map((word, i) => (
-            <span style={{ '--w': i } as CSSProperties} key={i}>{`${word} `}</span>
-          ))}
-        </p>
-        <LinkButton href="/about" label="About the chapter" className="l-reveal mt-12" />
-      </div>
-      <dl className="l-shell mt-[clamp(4rem,8vw,8rem)] grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4">
+    <section className="l-shell pb-[clamp(3rem,6vw,6rem)]" aria-label="The chapter in numbers">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-12 border-t border-line pt-10 lg:grid-cols-4">
         {(await figures()).map(({ value, label }) => (
-          <div className="l-reveal flex flex-col" key={label}>
+          <div className="flex flex-col" key={label}>
             <dt className="l-meta">{label}</dt>
             <dd className="l-display l-display-lg mt-auto pt-4">
               <span data-count={value}>{value}</span>

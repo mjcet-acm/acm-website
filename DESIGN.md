@@ -6,8 +6,8 @@ Pinned brief: Lucenta's design ported directly in ACM blue and navy (`lucenta.cs
 - Display: Instrument Serif 400 (`--font-instrument-serif`), tight tracking (-0.035 to -0.05em) for headings, hero and thesis.
 - Geist Mono for small uppercase labels and the hero glyphs.
 
-- Body: Mona Sans. Galley sections: Bodoni Moda.
-- Heavy display: Epilogue 800 (`--font-heavy`) for section headings, page titles, event cards and pages, initiative rows, quotes and the footer. Instrument Serif stays on the hero, thesis, team, numerals and card titles.
+- Body: Mona Sans.
+- Heavy display: Epilogue 800 (`--font-heavy`) for section headings, page titles, event cards and pages, initiative rows, quotes and the footer. Instrument Serif stays on the hero, thesis, team list and the About sections.
 
 ## Colour (tokens in `src/app/(frontend)/globals.css`)
 | Token | Light | Dark | Use |

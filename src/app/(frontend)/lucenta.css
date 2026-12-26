@@ -1564,4 +1564,30 @@
     margin-top: 1.5rem;
     font-size: 1.125rem;
   }
+  .l-service-row > * {
+    min-width: 0;
+  }
+  main:has(> article > .l-on-ink:last-child) + .l-site-footer {
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* An event's poster grows from its card into the event page. */
+::view-transition-group(.poster) {
+  animation-duration: 0.7s;
+  animation-timing-function: var(--ease-out-expo);
+}
+
+::view-transition-old(.poster),
+::view-transition-new(.poster) {
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

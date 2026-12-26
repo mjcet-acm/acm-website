@@ -54,3 +54,17 @@ export function groupTeam(members: Team[]): TeamPanel[] {
 
   return [...yearPanels.slice(0, 1), ...facultyPanel, ...yearPanels.slice(1)]
 }
+
+export type TeamBoard = { title: string; members: Team[] }
+
+// This year's governing body is shown as large portraits, so it leaves the list below.
+export function splitBoard(panels: TeamPanel[]): { board: TeamBoard | null; panels: TeamPanel[] } {
+  const [latest, ...rest] = panels
+  const body = latest?.groups.find(({ label }) => label === 'Governing body')
+  if (!body) return { board: null, panels }
+  const groups = latest.groups.filter((group) => group !== body)
+  return {
+    board: { title: latest.title, members: body.members },
+    panels: groups.length ? [{ ...latest, groups }, ...rest] : rest,
+  }
+}

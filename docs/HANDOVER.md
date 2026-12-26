@@ -32,9 +32,14 @@ ones. Nobody needs a password handed over. If the maintainer changes, follow sec
 ## 3. Everyday tasks (no technical skill needed)
 
 - **Add an event / team member / news post:** Admin > the collection > Create new > Publish. The site updates immediately.
+- **Add photos to the Gallery:** for an event, open it in Admin > Events and add them under *Photos from the event*; they show on
+  the event page and in the Gallery. For any other photo, upload it in Admin > Media and tick *Show on the Gallery page*. Fill in
+  the alt text, which is also the caption. Event posters are added by themselves.
+- **Next event banner:** the home page shows the next published event with a countdown by itself, and hides it afterwards.
+- **Questions on the Contact page:** Admin > Pages > Contact > Questions and answers.
 - **Registrations:** Admin > Form Submissions (visible to editors and owners only; contains students' personal data).
-- **Edit a page:** Admin > Pages > Home, About, Initiatives or Contact > edit > Publish. The `events` and `team` pages only set
-  the heading of those two sections. Header, footer and social links: Admin > Globals.
+- **Edit a page:** Admin > Pages > Home, About, Initiatives or Contact > edit > Publish. The `events`, `team` and
+  `gallery` pages only set the heading of those sections. Header, footer and social links: Admin > Globals.
 - **Past events** were loaded without a start time (stored as midnight India time, so only the date shows). No registration forms.
 - **Contact form:** messages are emailed to `acm@mjcollege.ac.in` (Reply goes straight to the visitor) and kept under Form Submissions.
   To change the address: Admin > Forms > Contact > Emails. Spam protection: a hidden trap field, 5 messages per visitor per
@@ -58,7 +63,6 @@ blue tile. "Replace photo" appears if a photo is removed from the About page's m
 | "Join the mailing list" and "Join the community chat" buttons, which point to the Contact page | Home > Hero links, and Home > Call to Action | none |
 | Name tiles for ACM Garage, Hello World, Huntopia and DesignVerse | Initiatives > both Initiatives lists | Transparent, about 440 × 220 px |
 | ACM Garage milestone has no photo yet (none is shown until one is added) | About > Photo with story > Timeline | 900 px wide or more |
-| "[Event name]" cards (only when no event is published) | Publish an event in Admin > Events | Poster about 1200 px wide |
 
 Other photos already in place can be swapped on the same screens: the home background (Home > Hero, 1600 px wide or more) and
 the photos inside the ACM letters (same tab, first nine show, landscape, 1200 px or more).

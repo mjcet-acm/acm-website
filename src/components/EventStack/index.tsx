@@ -1,6 +1,6 @@
 import { ArrowUpRight } from 'lucide-react'
 import Link from 'next/link'
-import React from 'react'
+import React, { ViewTransition } from 'react'
 
 import type { Event } from '@/payload-types'
 
@@ -34,17 +34,19 @@ export const EventStack: React.FC<{ events: StackEvent[] }> = ({ events }) => (
         <article className="l-stack-card l-reveal" key={event.id}>
           <Link href={`/events/${event.slug}`} className="l-stack-inner group">
             {poster && (
-              <div className="l-media l-poster absolute! inset-0 rounded-[inherit]">
-                <Media resource={poster} htmlElement={null} alt="" fill size="64px" />
-                <Media
-                  resource={poster}
-                  htmlElement={null}
-                  alt=""
-                  fill
-                  size="(max-width: 760px) 95vw, 60vw"
-                  imgClassName="l-zoom-img"
-                />
-              </div>
+              <ViewTransition name={`poster-${event.id}`} share="poster" default="none">
+                <div className="l-media l-poster absolute! inset-0 rounded-[inherit]">
+                  <Media resource={poster} htmlElement={null} alt="" fill size="64px" />
+                  <Media
+                    resource={poster}
+                    htmlElement={null}
+                    alt=""
+                    fill
+                    size="(max-width: 760px) 95vw, 60vw"
+                    imgClassName="l-zoom-img"
+                  />
+                </div>
+              </ViewTransition>
             )}
             <div className="l-stack-overlay">
               <div className="flex items-start justify-between gap-4">

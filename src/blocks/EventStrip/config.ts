@@ -13,7 +13,7 @@ export const EventStrip: Block = {
       required: true,
       defaultValue: 'recent',
       options: [
-        { label: 'Upcoming, then recent events (moving strip)', value: 'recent' },
+        { label: 'Upcoming, then recent events', value: 'recent' },
         { label: 'Upcoming events only', value: 'upcoming' },
       ],
       admin: { description: 'Events come from the Events collection; only published ones show.' },

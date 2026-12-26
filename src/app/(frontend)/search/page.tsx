@@ -103,9 +103,9 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
       </PageHero>
       <section className="section" aria-label="Results">
         {events.length > 0 && (
-          <div className="container-wide">
+          <div>
             <h2 className="sr-only">Events</h2>
-            <div className="about-card-grid">
+            <div className="l-shell grid gap-x-6 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
               {events.map((event) => (
                 <EventCard key={event.id} event={event} />
               ))}

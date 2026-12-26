@@ -14,6 +14,7 @@ export const defaultNavItems: NavItem[] = [
   { href: '/about', label: 'About' },
   { href: '/events', label: 'Events' },
   { href: '/team', label: 'Team' },
+  { href: '/gallery', label: 'Gallery' },
   { href: '/initiatives', label: 'Initiatives' },
   { href: '/contact', label: 'Contact', highlight: true },
 ]

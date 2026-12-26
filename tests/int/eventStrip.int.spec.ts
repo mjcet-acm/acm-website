@@ -28,7 +28,7 @@ describe('event strip selection', () => {
     expect(ids(selectStripEvents(events, 'upcoming', now))).toEqual(['ongoing:up', 'next:up'])
   })
 
-  it('is empty without events, so the block shows placeholder cards', () => {
+  it('is empty without events, so the block says nothing is scheduled', () => {
     expect(selectStripEvents([], 'recent', now)).toEqual([])
   })
 

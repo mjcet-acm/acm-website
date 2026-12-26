@@ -2,8 +2,8 @@
 
 ## Lucenta (https://github.com/xocothemes/lucenta)
 
-Its stylesheet is ported as `src/app/(frontend)/lucenta.css`, and its header, menu, footer, showcase, manifesto,
-counters, project cards, work index, case study, services list, marquee, testimonial, awards table, contact layout and
+Its stylesheet is ported as `src/app/(frontend)/lucenta.css`, and its header, menu, footer, showcase, team grid,
+questions list, counters, project cards, work index, case study, services list, marquee, testimonial, awards table, contact layout and
 motion script as React components.
 
 ```

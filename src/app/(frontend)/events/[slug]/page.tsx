@@ -1,4 +1,4 @@
-import React, { cache, type CSSProperties } from 'react'
+import React, { cache, type CSSProperties, ViewTransition } from 'react'
 import type { Metadata } from 'next'
 import { draftMode } from 'next/headers'
 import configPromise from '@payload-config'
@@ -11,7 +11,8 @@ import type { Event } from '@/payload-types'
 import { FormBlock } from '@/blocks/Form/Component'
 import { eventTypeLabels } from '@/components/EventCard'
 import { formatEventDate, isDateOnly, schemaDate } from '@/components/EventCard/eventDate'
-import { Poster } from '@/components/lucenta/EventIndex'
+import { PhotoGrid } from '@/components/lucenta/PhotoGrid'
+import { Poster } from '@/components/lucenta/WorkCard'
 import { LinkButton, Roll } from '@/components/lucenta/ui'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { Media } from '@/components/Media'
@@ -168,6 +169,9 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
     posterColor(bannerImage),
     posterColor(next?.bannerImage),
   ])
+  const photos = (event.photos ?? []).flatMap((image) =>
+    typeof image === 'object' ? [{ image, caption: image.alt || title }] : [],
+  )
   const isPast = isEventOver(event)
   const registrationClosed = hasEventStarted(event)
   const poster = bannerImage && typeof bannerImage === 'object' ? bannerImage : null
@@ -284,18 +288,20 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
 
       {poster && (
         <div className="l-case-cover" style={{ '--tint': tint.color } as CSSProperties}>
-          <div
-            className="l-media l-cover-frame"
-            style={{ aspectRatio: `${poster.width ?? 4} / ${poster.height ?? 3}` }}
-          >
-            <Media
-              resource={poster}
-              htmlElement={null}
-              fill
-              priority
-              size="(max-width: 1220px) 100vw, 1180px"
-            />
-          </div>
+          <ViewTransition name={`poster-${event.id}`} share="poster" default="none">
+            <div
+              className="l-media l-cover-frame"
+              style={{ aspectRatio: `${poster.width ?? 4} / ${poster.height ?? 3}` }}
+            >
+              <Media
+                resource={poster}
+                htmlElement={null}
+                fill
+                priority
+                size="(max-width: 1220px) 100vw, 1180px"
+              />
+            </div>
+          </ViewTransition>
         </div>
       )}
 
@@ -333,6 +339,15 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
         </section>
       )}
 
+      {photos.length > 0 && (
+        <section className="l-shell pb-[clamp(5rem,10vw,10rem)]" aria-labelledby="event-photos">
+          <h2 id="event-photos" className="l-display l-display-lg mb-10">
+            Photos
+          </h2>
+          <PhotoGrid photos={photos} />
+        </section>
+      )}
+
       {next && (
         <Link
           href={`/events/${next.slug}`}
@@ -352,9 +367,11 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
               </p>
             </div>
             {typeof next.bannerImage === 'object' && next.bannerImage && (
-              <div className="l-media l-next-media l-poster-whole lg:col-span-5">
-                <Poster poster={next.bannerImage} size="(max-width: 1024px) 100vw, 40vw" />
-              </div>
+              <ViewTransition name={`poster-${next.id}`} share="poster" default="none">
+                <div className="l-media l-next-media l-poster-whole lg:col-span-5">
+                  <Poster poster={next.bannerImage} size="(max-width: 1024px) 100vw, 40vw" />
+                </div>
+              </ViewTransition>
             )}
           </div>
         </Link>

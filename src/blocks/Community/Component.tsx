@@ -1,3 +1,4 @@
+import { ArrowUpRight } from 'lucide-react'
 import React from 'react'
 
 import type { CommunityBlock as CommunityBlockProps } from '@/payload-types'
@@ -6,9 +7,7 @@ import { SocialIcon } from '@/components/SocialIcon'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { footerFallback } from '@/Footer/fallback'
 
-import styles from './styles.module.css'
-
-// "Join the community" cards, one per social or community link in the Footer global.
+// "Join the community": one large row per social or community link in the Footer global.
 export async function CommunityBlock({ heading }: CommunityBlockProps) {
   const footer = await getCachedGlobal('footer', 1)()
   const links = footer?.socialLinks?.length
@@ -17,40 +16,27 @@ export async function CommunityBlock({ heading }: CommunityBlockProps) {
   if (!links.length) return null
 
   return (
-    <section className={`section ${styles.section}`}>
-      <div className="container-wide centered-copy">
-        <h2>{heading}</h2>
-      </div>
-      <ul className={`container-wide community-grid ${styles.grid}`}>
-        {links.map((item) => {
-          const external = /^https?:/i.test(item.url)
-          return (
-            <li key={item.url}>
-              <a
-                className="community-card"
-                href={item.url}
-                {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
-              >
-                <span className={styles.icon}>
-                  <SocialIcon name={item.platform} />
-                </span>
-                <div>
-                  <h3>{item.label}</h3>
-                  {item.description && <p>{item.description}</p>}
-                </div>
-                <svg className={styles.arrow} viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path
-                    d="M4 12 12 4M5.5 4H12v6.5"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </a>
-            </li>
-          )
-        })}
+    <section className="l-shell l-section">
+      <h2 className="l-display l-display-lg l-reveal">{heading}</h2>
+      <ul className="mt-[clamp(2.5rem,5vw,4.5rem)] border-t border-line">
+        {links.map((item) => (
+          <li className="border-b border-line" key={item.url}>
+            <a
+              className="l-service-row group items-center"
+              href={item.url}
+              {...(/^https?:/i.test(item.url) ? { target: '_blank', rel: 'noreferrer' } : {})}
+            >
+              <span className="self-center [&_svg]:size-7">
+                <SocialIcon name={item.platform} />
+              </span>
+              <span className="l-display l-display-md l-service-title">{item.label}</span>
+              <span className="l-service-summary text-mute">{item.description}</span>
+              <span className="l-arrow-circle l-service-arrow" aria-hidden="true">
+                <ArrowUpRight className="size-5" />
+              </span>
+            </a>
+          </li>
+        ))}
       </ul>
     </section>
   )

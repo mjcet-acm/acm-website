@@ -8,6 +8,7 @@ import { Content } from '../../blocks/Content/config'
 import { FormBlock } from '../../blocks/Form/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { Community } from '../../blocks/Community/config'
+import { Faq } from '../../blocks/Faq/config'
 import { EventStrip } from '../../blocks/EventStrip/config'
 import { History } from '../../blocks/History/config'
 import { Initiatives } from '../../blocks/Initiatives/config'
@@ -94,6 +95,7 @@ export const Pages: CollectionConfig<'pages'> = {
                 Initiatives,
                 History,
                 Community,
+                Faq,
               ],
               required: true,
               admin: {

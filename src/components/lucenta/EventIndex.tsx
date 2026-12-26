@@ -10,6 +10,8 @@ import type { PosterColor } from '@/utilities/posterColor'
 import { Media } from '@/components/Media'
 import { cn } from '@/utilities/ui'
 
+import { WorkCard } from './WorkCard'
+
 export type IndexEvent = PosterColor & {
   id: number
   slug: string
@@ -20,22 +22,6 @@ export type IndexEvent = PosterColor & {
   year: string
   status: string | null
   poster: MediaType | null
-}
-
-export function Poster({ poster, size }: { poster: MediaType; size: string }) {
-  return (
-    <>
-      <Media resource={poster} htmlElement={null} alt="" fill size="64px" />
-      <Media
-        resource={poster}
-        htmlElement={null}
-        alt=""
-        fill
-        size={size}
-        imgClassName="l-zoom-img"
-      />
-    </>
-  )
 }
 
 // Lucenta's work index: filter chips, then a grid of cards or a list whose rows flood with colour.
@@ -88,32 +74,16 @@ export function EventIndex({ events }: { events: IndexEvent[] }) {
 
       <div className="l-work-grid mt-10" hidden={view !== 'Grid'}>
         {shown.map((event) => (
-          <article
-            className="l-work-card group"
-            style={{ '--tint': event.color } as CSSProperties}
+          <WorkCard
+            href={`/events/${event.slug}`}
+            title={event.title}
+            summary={event.summary}
+            meta={[event.status, event.type, event.date].filter(Boolean).join(' · ')}
+            image={event.poster}
+            color={event.color}
+            transitionName={`poster-${event.id}`}
             key={event.id}
-          >
-            <Link href={`/events/${event.slug}`} className="block">
-              <div className="l-media l-card-media l-poster-whole">
-                {event.poster && (
-                  <Poster poster={event.poster} size="(max-width: 760px) 95vw, 90vw" />
-                )}
-              </div>
-              <div className="mt-5 flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-                <div>
-                  <h3 className="l-display l-display-md l-card-title">
-                    <span className="l-card-dot" aria-hidden="true" />
-                    {event.title}
-                  </h3>
-                  <p className="l-subhead mt-1.5 text-lg text-ink-2">{event.summary}</p>
-                </div>
-                <p className="l-meta pt-1">
-                  {event.status && `${event.status} · `}
-                  {event.type} · {event.date}
-                </p>
-              </div>
-            </Link>
-          </article>
+          />
         ))}
       </div>
 

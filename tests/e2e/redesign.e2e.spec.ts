@@ -4,7 +4,7 @@ import { getPayload } from 'payload'
 import config from '../../src/payload.config.js'
 
 const base = 'http://localhost:3000'
-const publicPages = ['/', '/about', '/initiatives', '/events', '/team', '/contact', '/posts', '/search']
+const publicPages = ['/', '/about', '/initiatives', '/events', '/team', '/gallery', '/contact', '/posts', '/search']
 
 test.describe('Redesigned public site', () => {
   test('every public page has one main, a heading and no sideways scroll on a phone', async ({
@@ -49,13 +49,25 @@ test.describe('Redesigned public site', () => {
     const menu = page.getByRole('dialog', { name: 'Menu' })
     await toggle.click()
     await expect(menu).toBeVisible()
-    for (const name of ['About', 'Events', 'Team', 'Initiatives', 'Contact']) {
+    for (const name of ['About', 'Events', 'Team', 'Gallery', 'Initiatives', 'Contact']) {
       await expect(menu.getByRole('link', { name })).toBeVisible()
     }
     await page.keyboard.press('Escape')
     await expect(menu).toBeHidden()
     await expect(toggle).toBeFocused()
     await page.close()
+  })
+
+  test('the gallery opens a photo, moves on with the arrow key and closes', async ({ page }) => {
+    await page.goto(`${base}/gallery`)
+    await page.getByRole('button', { name: /^Open photo/ }).first().click()
+    const viewer = page.getByRole('dialog', { name: 'Photo viewer' })
+    await expect(viewer).toBeVisible()
+    const first = await viewer.locator('p').innerText()
+    await page.keyboard.press('ArrowRight')
+    await expect(viewer.locator('p')).not.toHaveText(first)
+    await page.keyboard.press('Escape')
+    await expect(viewer).toBeHidden()
   })
 
   test('the team accordion works from the keyboard', async ({ page }) => {
