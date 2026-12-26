@@ -7,11 +7,11 @@ import type { EventStripBlock as EventStripBlockProps } from '@/payload-types'
 import { EventCard } from '@/components/EventCard'
 import { EventStack } from '@/components/EventStack'
 import { SectionHead } from '@/components/lucenta/ui'
+import { cn } from '@/utilities/ui'
 
 import { selectStripEvents } from './selectEvents'
 
 const stackLimit = 4
-const cardLimit = 3
 
 async function findEvents(show: EventStripBlockProps['show']) {
   if (!process.env.DATABASE_URL) return []
@@ -45,7 +45,8 @@ async function findEvents(show: EventStripBlockProps['show']) {
   }
 }
 
-// Published events: large stacked cards on the home page, a row of three elsewhere.
+// Published events: the home page shows the first few as large cards; the rest, and every event
+// elsewhere, sit in a row that scrolls sideways.
 export const EventStripBlock: React.FC<EventStripBlockProps & { stackEvents?: boolean }> = async ({
   heading,
   intro,
@@ -53,6 +54,8 @@ export const EventStripBlock: React.FC<EventStripBlockProps & { stackEvents?: bo
   stackEvents,
 }) => {
   const events = (await findEvents(show)).map(({ event }) => event)
+  const large = stackEvents ? events.slice(0, stackLimit) : []
+  const row = events.slice(large.length)
 
   return (
     <section className="l-section">
@@ -60,18 +63,25 @@ export const EventStripBlock: React.FC<EventStripBlockProps & { stackEvents?: bo
         <SectionHead title={heading} link={{ label: 'All events', href: '/events' }} />
         {intro && <p className="l-lead mt-6 max-w-[46ch]">{intro}</p>}
         <div className="mt-[clamp(2.5rem,5vw,4.5rem)]">
-          {!events.length ? (
+          {!events.length && (
             <p className="l-lead border-t border-line pt-6">
               Nothing to show yet. New workshops, contests and talks are announced here first.
             </p>
-          ) : stackEvents ? (
-            <EventStack events={events.slice(0, stackLimit)} />
-          ) : (
-            <div className="grid gap-x-6 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
-              {events.slice(0, cardLimit).map((event) => (
-                <EventCard event={event} key={event.id} />
+          )}
+          {large.length > 0 && <EventStack events={large} />}
+          {row.length > 0 && (
+            <ul
+              className={cn(
+                'flex snap-x gap-6 overflow-x-auto pb-6',
+                large.length > 0 && 'mt-[clamp(2.5rem,5vw,4.5rem)]',
+              )}
+            >
+              {row.map((event) => (
+                <li className="w-[min(24rem,82vw)] flex-none snap-start" key={event.id}>
+                  <EventCard event={event} />
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </div>
       </div>

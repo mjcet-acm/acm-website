@@ -21,6 +21,7 @@ export type IndexEvent = PosterColor & {
   date: string
   year: string
   status: string | null
+  venue?: string | null
   poster: MediaType | null
 }
 
@@ -78,7 +79,7 @@ export function EventIndex({ events }: { events: IndexEvent[] }) {
             href={`/events/${event.slug}`}
             title={event.title}
             summary={event.summary}
-            meta={[event.status, event.type, event.date].filter(Boolean).join(' · ')}
+            meta={[event.status, event.type, event.date, event.venue].filter(Boolean).join(' · ')}
             image={event.poster}
             color={event.color}
             transitionName={`poster-${event.id}`}

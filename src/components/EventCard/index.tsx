@@ -36,6 +36,7 @@ export async function EventCard({
     | 'eventType'
     | 'bannerImage'
     | 'registrationForm'
+    | 'venue'
   >
 }) {
   const { color } = await posterColor(event.bannerImage)
@@ -48,6 +49,7 @@ export async function EventCard({
         eventStatusLabel(event),
         eventTypeLabels[event.eventType] ?? event.eventType,
         formatEventDate(event.startDate),
+        event.venue,
       ]
         .filter(Boolean)
         .join(' · ')}

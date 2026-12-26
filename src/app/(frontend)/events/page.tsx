@@ -65,6 +65,7 @@ const toIndexEvent = async (event: Event): Promise<IndexEvent> => ({
   date: formatEventDate(event.startDate),
   year: yearFormat.format(new Date(event.startDate)),
   status: eventStatusLabel(event),
+  venue: event.venue,
   poster: typeof event.bannerImage === 'object' ? event.bannerImage : null,
 })
 

@@ -804,7 +804,7 @@
     --bg: var(--navy);
   }
 
-  .l-site-header[data-hidden] {
+  .l-site-header[data-hidden]:not(:focus-within) {
     transform: translateY(-110%);
   }
 
@@ -948,10 +948,6 @@
     overflow: hidden;
   }
 
-  /* Only when the page ends on a dark or coloured section, which would otherwise run into the footer. */
-  :global(.l-page:has(> :is(.l-on-ink, .l-on-tint):last-child)) + .l-site-footer {
-    border-top: 1px solid var(--line);
-  }
 
   .l-footer-arrow {
     display: grid;
