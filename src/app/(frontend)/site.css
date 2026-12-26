@@ -1049,7 +1049,8 @@ body:has(.hero-home) .site-header {
   color: white;
 }
 
-.site-footer::before {
+.site-footer::before,
+.l-site-footer::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -2680,4 +2681,9 @@ body:has(.admin-bar.block) {
 
 .l-page-head:has(.page-hero-actions) {
   padding-bottom: clamp(4rem, 8vw, 8rem);
+}
+
+/* Keeps the code pattern above the footer's navy and below its text. */
+.l-site-footer {
+  isolation: isolate;
 }
