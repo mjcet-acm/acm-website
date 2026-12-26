@@ -8,6 +8,7 @@ import React from 'react'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { Figures } from '@/components/lucenta/Figures'
+import { Manifesto } from '@/components/lucenta/Manifesto'
 import { NextEvent } from '@/components/lucenta/NextEvent'
 import { HomePhotos } from '@/heros/Home/HomePhotos'
 import { RenderHero } from '@/heros/RenderHero'
@@ -86,6 +87,7 @@ export default async function Page({ params: paramsPromise }: Args) {
           <NextEvent />
           <RenderBlocks blocks={layout.slice(0, 1)} />
           <HomePhotos photos={hero.letterPhotos} />
+          <Manifesto />
           <Figures />
           <RenderBlocks blocks={layout.slice(1)} stackEvents />
         </>

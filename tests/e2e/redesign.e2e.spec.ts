@@ -37,7 +37,9 @@ test.describe('Redesigned public site', () => {
     })
     test.skip(!docs[0], 'no published event in this database')
     await page.goto(`${base}/search?q=${encodeURIComponent(docs[0].title)}`)
-    await expect(page.getByRole('link', { name: docs[0].title, exact: true })).toBeVisible()
+    // The whole card is the link, so look for the title inside it.
+    const title = page.getByRole('heading', { name: docs[0].title, exact: true })
+    await expect(page.locator(`a[href="/events/${docs[0].slug}"]`).filter({ has: title })).toBeVisible()
   })
 
   test('the mobile menu opens, closes with Escape and lists the main pages', async ({
@@ -85,6 +87,8 @@ test.describe('Redesigned public site', () => {
   }) => {
     await page.goto(base)
     await expect(page.locator('.hero-home h1')).toBeVisible()
+    await expect(page.locator('.l-showcase')).toHaveCount(1)
+    await expect(page.getByRole('region', { name: 'About the chapter' })).toHaveCount(1)
     await expect(page.getByRole('heading', { name: 'Recent events' })).toBeVisible()
     for (const name of ['Join the mailing list', 'Join the community chat']) {
       await expect(page.getByRole('link', { name }).first()).toHaveAttribute('href', '/contact')

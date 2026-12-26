@@ -52,10 +52,15 @@ function start(signal: AbortSignal) {
     signal.addEventListener('abort', () => clearInterval(timer))
   }
 
-  // Scroll-linked: a block that grows to full width.
+  // Scroll-linked effects: a block that grows to full width, and words that light up one by one.
   const updaters: ((vh: number) => void)[] = [
     ...all('[data-expand]').map((el) => (vh: number) => {
       const p = clamp(1 - (el.getBoundingClientRect().top - vh * 0.1) / (vh * 0.75))
+      el.style.setProperty('--p', p.toFixed(4))
+    }),
+    ...all('[data-words]').map((el) => (vh: number) => {
+      const rect = el.getBoundingClientRect()
+      const p = clamp((vh * 0.85 - rect.top) / (rect.height + vh * 0.35))
       el.style.setProperty('--p', p.toFixed(4))
     }),
   ]
