@@ -5,10 +5,8 @@ import type { SponsorsBlock as SponsorsBlockProps } from '@/payload-types'
 
 import { CMSLink } from '@/components/Link'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
-import { cn } from '@/utilities/ui'
 
 import { brandColor, logoHeight } from './logoHeight'
-import styles from './styles.module.css'
 
 type Sponsor = NonNullable<SponsorsBlockProps['sponsors']>[number]
 
@@ -25,7 +23,7 @@ function SponsorMark({ sponsor }: { sponsor: Sponsor }) {
   const src = logo.sizes?.medium?.url ?? logo.url
   return (
     <span
-      className={cn('sponsor-mark', styles.mark)}
+      className="sponsor-mark"
       aria-hidden="true"
       style={
         {

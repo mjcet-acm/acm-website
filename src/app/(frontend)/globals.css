@@ -89,6 +89,7 @@
 
 :root {
   /* ACM blue and navy. --primary passes WCAG AA (5.4:1) for text on white. */
+  color-scheme: light;
   --background: #ffffff;
   --foreground: #0b1220;
   --card: #f5f7fb;
@@ -132,6 +133,7 @@
   --error: oklch(75% 0.15 25deg);
 }
 
+/* The site is light only. These colours are for a section over a dark photo (the high impact hero). */
 [data-theme='dark'] {
   --background: #0b1220;
   --foreground: #eef2f8;

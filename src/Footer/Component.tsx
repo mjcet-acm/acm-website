@@ -2,7 +2,6 @@ import { getCachedGlobal } from '@/utilities/getGlobals'
 import { ArrowUp, ArrowUpRight } from 'lucide-react'
 import Link from 'next/link'
 import React from 'react'
-import { ThemeSelector } from '@/providers/Theme/ThemeSelector'
 import { Roll } from '@/components/lucenta/ui'
 import { SocialIcon } from '@/components/SocialIcon'
 import { toNavItems } from '@/Header/navItems'
@@ -98,7 +97,6 @@ export async function Footer() {
       <div className="l-shell mt-16 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-line py-6 text-sm text-mute">
         <p>© {new Date().getFullYear()} MJCET ACM Student Chapter.</p>
         <div className="flex items-center gap-6">
-          <ThemeSelector />
           <a href="#main-content" className="inline-flex items-center gap-1.5 text-ink">
             <Roll text="Back to top" />
             <ArrowUp className="size-3.5" aria-hidden="true" />

@@ -10,7 +10,9 @@ Pinned brief: Lucenta's design ported directly in ACM blue and navy (`lucenta.cs
 - Heavy display: Epilogue 800 (`--font-heavy`) for section headings, page titles, event cards and pages, initiative rows, quotes and the footer. Instrument Serif stays on the hero, thesis, team list and the About sections.
 
 ## Colour (tokens in `src/app/(frontend)/globals.css`)
-| Token | Light | Dark | Use |
+The site is light only, whatever the visitor's device prefers. The second column is for text over a dark photo.
+
+| Token | Light | On dark | Use |
 |---|---|---|---|
 | `--primary` | #1360e8 (5.4:1 on white) | #6ea2ff | links, accents, buttons |
 | `--primary-deep` | #0b4fc4 | #9dc0ff | hover, link text |

@@ -2315,13 +2315,7 @@ body:has(.hero-home) .site-header {
   display: block;
 }
 
-[data-theme='dark'] .site-header[data-tone='light'] .brand-logo-navy {
-  display: none;
-}
 
-[data-theme='dark'] .site-header[data-tone='light'] .brand-logo-white {
-  display: block;
-}
 
 .desktop-nav a[aria-current='page']:not(.nav-cta)::after {
   transform: scaleX(1);

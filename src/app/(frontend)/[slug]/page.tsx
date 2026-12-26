@@ -14,7 +14,6 @@ import { HomePhotos } from '@/heros/Home/HomePhotos'
 import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import { queryPageBySlug } from '@/utilities/queryPageBySlug'
-import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 
 export async function generateStaticParams() {
@@ -75,7 +74,6 @@ export default async function Page({ params: paramsPromise }: Args) {
 
   return (
     <article className={hero?.type === 'none' ? 'pt-28' : undefined}>
-      <PageClient />
       {/* Allows redirects for valid pages too */}
       <PayloadRedirects disableNotFound url={url} />
 

@@ -22,6 +22,16 @@ test.describe('Redesigned public site', () => {
     await page.close()
   })
 
+  test('the site stays light on a device set to dark', async ({ browser }) => {
+    const page = await browser.newPage({ colorScheme: 'dark' })
+    // A choice saved by the old theme switcher must not bring dark mode back.
+    await page.addInitScript(() => localStorage.setItem('payload-theme', 'dark'))
+    await page.goto(`${base}/about`)
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+    await expect(page.getByLabel('Select a theme')).toHaveCount(0)
+    await page.close()
+  })
+
   test('files in public/ are served from the packaged release', async ({ request }) => {
     for (const file of ['/logo-white.png', '/logo-navy.png', '/favicon.ico', '/hero/banner.webp']) {
       expect((await request.get(`${base}${file}`)).status(), file).toBe(200)

@@ -1429,12 +1429,10 @@
     height: 2.75rem;
   }
   .l-logo-white,
-  .l-site-header:is([data-tone='dark'], [data-tone='overlay']) .l-logo-navy,
-  [data-theme='dark'] .l-logo-navy {
+  .l-site-header:is([data-tone='dark'], [data-tone='overlay']) .l-logo-navy {
     display: none;
   }
-  .l-site-header:is([data-tone='dark'], [data-tone='overlay']) .l-logo-white,
-  [data-theme='dark'] .l-logo-white {
+  .l-site-header:is([data-tone='dark'], [data-tone='overlay']) .l-logo-white {
     display: block;
   }
   .l-header-search {

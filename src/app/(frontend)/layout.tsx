@@ -10,8 +10,6 @@ import { AdminBar } from '@/components/AdminBar'
 import { Footer } from '@/Footer/Component'
 import { Header } from '@/Header/Component'
 import { Motion } from '@/components/lucenta/Motion'
-import { Providers } from '@/providers'
-import { InitTheme } from '@/providers/Theme/InitTheme'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { draftMode } from 'next/headers'
 
@@ -38,14 +36,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { isEnabled } = await draftMode()
 
   return (
-    <html className={cn(GeistSans.variable, GeistMono.variable, instrumentSerif.variable, epilogue.variable, monaSans.variable)} lang="en" suppressHydrationWarning>
+    <html className={cn(GeistSans.variable, GeistMono.variable, instrumentSerif.variable, epilogue.variable, monaSans.variable)} lang="en">
       <head>
-        <InitTheme />
         <link href="/favicon.ico" rel="icon" sizes="48x48" />
         <link href="/apple-touch-icon.png" rel="apple-touch-icon" />
       </head>
       <body>
-        <Providers>
           <a className="skip-link" href="#main-content">
             Skip to content
           </a>
@@ -59,7 +55,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <main id="main-content">{children}</main>
           <Footer />
           <Motion />
-        </Providers>
       </body>
     </html>
   )
