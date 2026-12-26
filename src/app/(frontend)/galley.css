@@ -1,0 +1,404 @@
+/* Ported from the Galley Astro editorial starter (MIT, see docs/THIRD_PARTY.md) in ACM colours;
+   every class carries a "g-" prefix. */
+.g-section {
+  --tone-bg: var(--background);
+  --tone-text: var(--foreground);
+  --tone-muted: var(--muted-foreground);
+  --tone-line: var(--border);
+  --tone-link: var(--primary);
+  --placeholder-mid: var(--muted);
+  --font-display: var(--font-instrument-serif), Georgia, 'Times New Roman', serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --radius-image: 0;
+  --border-width: 1px;
+  --gutter: 24px;
+  --weight-display: 400;
+  --weight-display-strong: 600;
+  --weight-body: 400;
+  --weight-medium: 520;
+  --weight-bold: 640;
+  --weight-mono: 420;
+
+  --tracking-display: -0.028em;
+  --tracking-caps: 0.16em;
+  --tracking-mono: 0.08em;
+  --leading-tight: 0.92;
+  --leading-snug: 1.14;
+  --leading-body: 1.62;
+
+  --step--2: clamp(0.7rem, 0.68rem + 0.08vw, 0.76rem);
+  --step--1: clamp(0.82rem, 0.79rem + 0.14vw, 0.9rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+  --step-1: clamp(1.18rem, 1.08rem + 0.45vw, 1.45rem);
+  --step-2: clamp(1.42rem, 1.22rem + 0.9vw, 2rem);
+  --step-3: clamp(1.75rem, 1.4rem + 1.6vw, 2.9rem);
+  --step-4: clamp(2.1rem, 1.5rem + 2.8vw, 4.1rem);
+  --step-5: clamp(2.5rem, 1.5rem + 4.6vw, 6rem);
+  --step-6: clamp(2.9rem, 1.2rem + 7.4vw, 8.6rem);
+  --step-7: clamp(3.4rem, 0.9rem + 10.6vw, 12rem);
+
+  --h2-size: clamp(2.2rem, 1.2rem + 3.8vw, 5rem);
+  --h3-size: var(--step-2);
+
+  --measure: 62ch;
+
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-s: 1rem;
+  --space-m: clamp(1.25rem, 1.1rem + 0.6vw, 1.7rem);
+  --space-l: clamp(1.75rem, 1.4rem + 1.4vw, 2.75rem);
+  --space-xl: clamp(2.5rem, 1.9rem + 2.6vw, 4.5rem);
+  --space-2xl: clamp(3.5rem, 2.4rem + 4.8vw, 7rem);
+
+  --container: 92rem;
+
+  --g-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 160ms;
+  --duration: 280ms;
+  --duration-slow: 1400ms;
+
+  padding-block: clamp(4rem, 2.6rem + 5.6vw, 8rem);
+  background: var(--tone-bg);
+  color: var(--tone-text);
+}
+
+.g-container {
+  width: min(100% - 2 * clamp(1rem, 0.4rem + 2.6vw, 2.5rem), 92rem);
+  margin-inline: auto;
+}
+
+.g-section :is(h2, h3) {
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-optical-sizing: auto;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+.g-section h2 {
+  font-size: var(--h2-size);
+  line-height: 1.02;
+}
+
+.g-section h3 {
+  line-height: 1.12;
+}
+.g-eyebrow,
+.g-label {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: var(--weight-mono);
+  letter-spacing: var(--tracking-mono);
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--tone-muted);
+}
+
+.g-eyebrow {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.9em;
+}
+
+.g-eyebrow::before {
+  content: '';
+  flex: none;
+  inline-size: 2.25rem;
+  block-size: 1px;
+  align-self: center;
+  background: currentColor;
+}
+
+.g-media--capped {
+  max-block-size: calc(100svh - 2 * var(--space-l));
+}
+
+.g-media {
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--ratio, 4 / 5);
+  object-fit: cover;
+  object-position: var(--focus, 50% 50%);
+  border-radius: var(--radius-image);
+  background: var(--placeholder-mid);
+}
+
+/* A frame that clips a slow zoom on hover (cards, looks). */
+.g-frame {
+  overflow: hidden;
+}
+
+.g-frame .g-media {
+  transition: transform var(--duration-slow) var(--g-ease);
+}
+
+@media (hover: hover) {
+  a:hover .g-frame .g-media,
+  .g-frame:hover .g-media {
+    transform: scale(1.025);
+  }
+}
+
+/* SectionHeader */
+
+.g-section-header {
+  display: grid;
+  gap: var(--space-s);
+  max-width: 52rem;
+  margin-block-end: var(--space-xl);
+}
+
+.g-section-header--center {
+  margin-inline: auto;
+  text-align: center;
+  justify-items: center;
+}
+
+/* Every h2 is one size (--h2-size); the page's h1 is larger. */
+.g-section-header--lead .g-section-heading {
+  font-size: var(--step-5);
+  line-height: var(--leading-tight);
+}
+
+.g-section-intro {
+  display: grid;
+  gap: var(--space-xs);
+  font-size: var(--step-1);
+  line-height: 1.5;
+  color: var(--tone-muted);
+  max-width: 34em;
+}
+
+.g-section-header--center .g-section-intro {
+  margin-inline: auto;
+}
+
+/* sections/SplitEditorial */
+
+.g-split {
+  display: grid;
+  gap: var(--space-l) var(--gutter);
+  align-items: start;
+}
+
+.g-split__copy {
+  display: grid;
+  gap: var(--space-l);
+  justify-items: start;
+}
+
+.g-split__copy .g-split__header {
+  margin-block-end: 0;
+}
+
+@media (min-width: 56rem) {
+  .g-split {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .g-split__figure,
+  .g-split__copy {
+    grid-row: 1;
+  }
+
+  .g-split--left .g-split__figure,
+  .g-split--right .g-split__copy {
+    grid-column: 1 / span 6;
+  }
+
+  .g-split--left .g-split__copy,
+  .g-split--right .g-split__figure {
+    grid-column: 7 / -1;
+  }
+}
+
+/* sections/Statement */
+
+.g-statement {
+  display: grid;
+  gap: var(--space-l);
+}
+
+.g-statement__heading {
+  max-inline-size: 16em;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.g-statement--lead .g-statement__heading {
+  font-size: var(--step-6);
+  line-height: 0.95;
+}
+
+.g-statement--lead.g-statement--medium .g-statement__heading {
+  font-size: var(--step-5);
+}
+
+.g-statement__heading strong {
+  font-weight: inherit;
+  color: var(--tone-link);
+}
+
+.g-statement__foot {
+  display: grid;
+  gap: var(--space-m);
+  justify-items: start;
+}
+
+.g-statement__text {
+  display: grid;
+  gap: var(--space-xs);
+  max-inline-size: 30em;
+  font-size: var(--step-1);
+  line-height: 1.5;
+  color: var(--tone-muted);
+}
+
+.g-statement--center {
+  justify-items: center;
+  text-align: center;
+}
+
+.g-statement--center .g-statement__heading,
+.g-statement--center .g-statement__text {
+  margin-inline: auto;
+}
+
+.g-statement--center .g-statement__foot {
+  justify-items: center;
+}
+
+/* Inking: each word rests at half strength until the scroll reaches it. */
+.g-statement__heading.g-is-inking .g-ink {
+  color: color-mix(in oklch, currentColor 50%, var(--tone-bg));
+  transition: color var(--duration) var(--g-ease);
+}
+
+.g-statement__heading.g-is-inking .g-ink.g-is-on {
+  color: inherit;
+}
+
+@media (min-width: 60rem) {
+  .g-statement {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+  }
+
+  .g-statement > * {
+    grid-column: 1 / -1;
+  }
+
+  .g-statement--left .g-statement__foot {
+    grid-column: 7 / -1;
+  }
+}
+
+/* sections/Chapters */
+
+.g-chapters__head {
+  display: grid;
+  gap: var(--space-s);
+  max-inline-size: 52rem;
+  margin-block-end: var(--space-xl);
+}
+
+.g-chapters__intro {
+  max-inline-size: 34em;
+  font-size: var(--step-1);
+  line-height: 1.5;
+  color: var(--tone-muted);
+}
+
+.g-chapters {
+  display: grid;
+  gap: var(--space-xl);
+  padding: 0;
+  list-style: none;
+}
+
+.g-chapter {
+  display: grid;
+  gap: var(--space-m);
+  padding-block-start: var(--space-s);
+  border-block-start: var(--border-width) solid var(--tone-line);
+}
+
+.g-chapter__copy {
+  display: grid;
+  gap: var(--space-2xs);
+  align-content: start;
+}
+
+.g-chapter__number {
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  font-style: italic;
+  line-height: 1;
+  color: var(--tone-muted);
+}
+
+.g-chapter__heading {
+  font-size: var(--h3-size);
+}
+
+.g-chapter__text {
+  max-inline-size: 30em;
+  color: var(--tone-muted);
+}
+
+@media (min-width: 56rem) {
+  .g-chapters {
+    gap: var(--space-2xl);
+  }
+
+  .g-chapter {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  .g-chapter__figure {
+    grid-column: 1 / span 7;
+    grid-row: 1;
+  }
+
+  /* The step's words stay in view while its photograph passes. */
+  .g-chapter__copy {
+    grid-column: 9 / -1;
+    grid-row: 1;
+    align-self: start;
+    position: sticky;
+    inset-block-start: var(--space-xl);
+    padding-block-start: var(--space-s);
+    border-block-start: var(--border-width) solid var(--tone-line);
+  }
+
+  .g-chapter__number {
+    font-size: var(--step-5);
+    margin-block-end: var(--space-xs);
+  }
+}
+
+/* Changes for this site. */
+.g-split__figure .g-media {
+  --ratio: 4 / 5;
+}
+
+.g-chapter__figure .g-media {
+  --ratio: 4 / 3;
+}
+
+.g-split + .g-chapters {
+  margin-block-start: var(--space-2xl);
+}
+
+.g-chapter:not(:has(.g-chapter__figure)) .g-chapter__copy {
+  position: static;
+  grid-column: 1 / -1;
+}
+
+.g-statement__heading strong {
+  font-style: italic;
+}

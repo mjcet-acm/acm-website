@@ -23,3 +23,25 @@
 .form :global(.required) {
   color: var(--primary);
 }
+
+/* Underlined fields in larger type. */
+.form :is(input:not([type='checkbox']), textarea, button[role='combobox']) {
+  height: auto;
+  min-height: 3.25rem;
+  border: 0;
+  border-bottom: 1.5px solid var(--muted-foreground);
+  border-radius: 0;
+  background: transparent;
+  padding-inline: 0;
+  box-shadow: none;
+  font-size: 1.2rem;
+}
+
+.form :is(input:not([type='checkbox']), textarea, button[role='combobox']):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+
+.form textarea:is(textarea, input:not([type='checkbox'])) {
+  min-height: 9rem;
+}

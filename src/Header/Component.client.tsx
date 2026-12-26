@@ -4,28 +4,41 @@ import { usePathname } from 'next/navigation'
 import React, { useEffect, useRef, useState } from 'react'
 import { SearchIcon } from 'lucide-react'
 
-import { MobileNav } from './MobileNav'
+import { Roll } from '@/components/lucenta/ui'
+
+import { Menu, type MenuContact } from './Menu'
 import type { NavItem } from './navItems'
 
 type HeaderTone = 'overlay' | 'dark' | 'light'
 
 // Sections mark themselves with data-header-tone; the fixed header takes the
 // tone of whichever section sits under its midline, and is light elsewhere.
-export const HeaderClient: React.FC<{ items: NavItem[] }> = ({ items }) => {
+export const HeaderClient: React.FC<{ items: NavItem[]; contact: MenuContact }> = ({
+  items,
+  contact,
+}) => {
   const headerRef = useRef<HTMLElement>(null)
-  // Every page opens on an overlay hero, so the first paint matches it before scripts run.
-  const [tone, setTone] = useState<HeaderTone>('overlay')
   const pathname = usePathname()
+  // Only home opens on a photo, so the first paint matches it before scripts run.
+  const [tone, setTone] = useState<HeaderTone>(pathname === '/' ? 'overlay' : 'light')
+  const [hidden, setHidden] = useState(false)
 
   useEffect(() => {
     let frame = 0
+    let lastY = window.scrollY
 
     function update() {
       frame = 0
       const header = headerRef.current
       if (!header) return
 
-      const probe = header.getBoundingClientRect().top + header.offsetHeight / 2
+      const y = window.scrollY
+      if (Math.abs(y - lastY) > 4) {
+        setHidden(y > lastY && y > 240)
+        lastY = y
+      }
+
+      const probe = header.offsetTop + header.offsetHeight / 2
       let next: HeaderTone = 'light'
       for (const section of document.querySelectorAll<HTMLElement>('[data-header-tone]')) {
         const rect = section.getBoundingClientRect()
@@ -54,30 +67,49 @@ export const HeaderClient: React.FC<{ items: NavItem[] }> = ({ items }) => {
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
 
   return (
-    <header className="site-header" data-tone={tone} ref={headerRef}>
-      <div className="container-wide nav-shell">
-        <Link className="brand" href="/" aria-label="MJCET ACM Student Chapter home">
+    <header
+      className="l-site-header"
+      data-tone={tone}
+      data-hidden={hidden || undefined}
+      ref={headerRef}
+    >
+      <div className="l-shell flex h-(--header-h) items-center justify-between gap-6">
+        <Link className="relative z-10" href="/" aria-label="MJCET ACM Student Chapter home">
           {/* eslint-disable @next/next/no-img-element */}
-          <img className="brand-logo-white" src="/logo-white.png" alt="" width={233} height={120} />
-          <img className="brand-logo-navy" src="/logo-navy.png" alt="" width={233} height={120} />
+          <img className="l-logo-white" src="/logo-white.png" alt="" width={233} height={120} />
+          <img className="l-logo-navy" src="/logo-navy.png" alt="" width={233} height={120} />
         </Link>
-        <nav className="desktop-nav" aria-label="Primary navigation">
-          {items.map((item) => (
-            <Link
-              aria-current={isCurrent(item.href) ? 'page' : undefined}
-              className={item.highlight ? 'nav-cta' : undefined}
-              href={item.href}
-              key={item.href}
-              {...(item.newTab ? { rel: 'noopener noreferrer', target: '_blank' } : {})}
-            >
-              {item.label}
-            </Link>
-          ))}
-          <Link className="nav-search" href="/search" aria-label="Search">
-            <SearchIcon aria-hidden="true" />
-          </Link>
+        <nav className="hidden lg:block" aria-label="Main">
+          <ul className="flex items-center gap-9 text-[0.975rem] font-medium">
+            {items
+              .filter((item) => !item.highlight)
+              .map((item) => (
+                <li key={item.href}>
+                  <Link
+                    className="l-nav-link"
+                    href={item.href}
+                    aria-current={isCurrent(item.href) ? 'page' : undefined}
+                    {...(item.newTab ? { rel: 'noopener noreferrer', target: '_blank' } : {})}
+                  >
+                    <Roll text={item.label} />
+                  </Link>
+                </li>
+              ))}
+          </ul>
         </nav>
-        <MobileNav items={items} key={pathname} />
+        <div className="flex items-center gap-2">
+          <Link className="l-header-search" href="/search" aria-label="Search">
+            <SearchIcon className="size-5" aria-hidden="true" />
+          </Link>
+          {items
+            .filter((item) => item.highlight)
+            .map((item) => (
+              <Link className="l-header-cta hidden sm:inline-flex" href={item.href} key={item.href}>
+                <Roll text={item.label} />
+              </Link>
+            ))}
+          <Menu items={items} contact={contact} pathname={pathname} />
+        </div>
       </div>
     </header>
   )

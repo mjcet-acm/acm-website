@@ -1,13 +1,10 @@
-import React from 'react'
-import Link from 'next/link'
-
 import type { Event } from '@/payload-types'
 
-import { Media } from '@/components/Media'
+import { WorkCard } from '@/components/lucenta/WorkCard'
 import { hasEventStarted, isEventOver } from '@/utilities/eventStatus'
+import { posterColor } from '@/utilities/posterColor'
 
 import { formatEventDate } from './eventDate'
-import styles from './index.module.css'
 
 export const eventTypeLabels: Record<Event['eventType'], string> = {
   workshop: 'Workshop',
@@ -17,44 +14,48 @@ export const eventTypeLabels: Record<Event['eventType'], string> = {
   symposium: 'Symposium',
 }
 
-// One event in the events grid: poster, title, date and venue, summary. The whole card is the link.
-export const EventCard: React.FC<{ event: Event }> = ({ event }) => {
-  const { title, slug, bannerImage, eventType, startDate, venue, summary, registrationForm } = event
-  const status = !hasEventStarted(event)
-    ? registrationForm
-      ? 'Registration open'
-      : null
-    : !isEventOver(event)
-      ? 'Happening now'
-      : null
+export const eventStatusLabel = (
+  event: Pick<Event, 'startDate' | 'endDate' | 'registrationForm'>,
+): string | null => {
+  if (!hasEventStarted(event)) return event.registrationForm ? 'Registration open' : null
+  return isEventOver(event) ? null : 'Happening now'
+}
 
+// One event as a card, in search results and on the Contact page.
+export async function EventCard({
+  event,
+}: {
+  event: Pick<
+    Event,
+    | 'id'
+    | 'title'
+    | 'slug'
+    | 'summary'
+    | 'startDate'
+    | 'endDate'
+    | 'eventType'
+    | 'bannerImage'
+    | 'registrationForm'
+    | 'venue'
+  >
+}) {
+  const { color } = await posterColor(event.bannerImage)
   return (
-    <article className={`about-card ${styles.card}`}>
-      <div className={`about-card-media ${styles.media}`}>
-        {bannerImage && typeof bannerImage === 'object' && (
-          <Media
-            resource={bannerImage}
-            htmlElement={null}
-            alt=""
-            fill
-            size="(max-width: 760px) 100vw, (max-width: 980px) 50vw, 380px"
-          />
-        )}
-        {status && <span className={styles.status}>{status}</span>}
-      </div>
-      <div className="about-card-body">
-        <h3>
-          <Link className={styles.link} href={`/events/${slug}`}>
-            {title}
-          </Link>
-        </h3>
-        <p className={styles.meta}>
-          <span>{eventTypeLabels[eventType] ?? eventType}</span>
-          <time dateTime={startDate}>{formatEventDate(startDate)}</time>
-          {venue && <span>{venue}</span>}
-        </p>
-        {summary && <p className={styles.summary}>{summary}</p>}
-      </div>
-    </article>
+    <WorkCard
+      href={`/events/${event.slug}`}
+      title={event.title}
+      summary={event.summary}
+      meta={[
+        eventStatusLabel(event),
+        eventTypeLabels[event.eventType] ?? event.eventType,
+        formatEventDate(event.startDate),
+        event.venue,
+      ]
+        .filter(Boolean)
+        .join(' · ')}
+      image={typeof event.bannerImage === 'object' ? event.bannerImage : null}
+      color={color}
+      transitionName={`poster-${event.id}`}
+    />
   )
 }

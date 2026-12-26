@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { Team } from '@/payload-types'
 
 import { formatEventDate, isDateOnly, schemaDate } from '@/components/EventCard/eventDate'
-import { groupTeam } from '@/components/Team/groupTeam'
+import { groupTeam, splitBoard } from '@/components/Team/groupTeam'
 
 describe('event dates', () => {
   it('shows only the date for events stored at midnight in India', () => {
@@ -43,7 +43,19 @@ describe('groupTeam', () => {
     expect(panels[1].groups[0].members.map((m) => m.name)).toEqual(['Prof'])
   })
 
+  it('moves the newest governing body into its own board', () => {
+    const { board, panels } = splitBoard(
+      groupTeam([
+        member({ tier: 'governingBody', name: 'Chair' }),
+        member({ tier: 'governingBody', academicYear: '2025-2026', name: 'Old chair' }),
+      ]),
+    )
+    expect(board?.members.map((m) => m.name)).toEqual(['Chair'])
+    expect(panels.map((p) => p.title)).toEqual(['2025–2026 team'])
+  })
+
   it('returns no panels for an empty team', () => {
     expect(groupTeam([])).toEqual([])
+    expect(splitBoard([])).toEqual({ board: null, panels: [] })
   })
 })

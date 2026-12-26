@@ -9,7 +9,8 @@ import type { Team } from '@/payload-types'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { PageHero } from '@/components/PageHero'
-import { groupTeam } from '@/components/Team/groupTeam'
+import { Board } from '@/components/Team/Board'
+import { groupTeam, splitBoard } from '@/components/Team/groupTeam'
 import { MemberDirectory } from '@/components/Team/MemberDirectory'
 import { TeamAccordion } from '@/components/Team/TeamAccordion'
 import styles from '@/components/Team/team.module.css'
@@ -56,7 +57,7 @@ export default async function TeamPage() {
     queryPageBySlug({ slug: 'team' }),
     findMembers(),
   ])
-  const panels = groupTeam(members)
+  const { board, panels } = splitBoard(groupTeam(members))
 
   return (
     <article>
@@ -69,6 +70,7 @@ export default async function TeamPage() {
 
       <section className="section">
         <div className="container-wide">
+          {board && <Board {...board} />}
           {panels.length > 0 ? (
             <TeamAccordion
               panels={panels.map(({ id, title, groups }) => ({
@@ -77,7 +79,7 @@ export default async function TeamPage() {
                 content: <MemberDirectory groups={groups} />,
               }))}
             />
-          ) : (
+          ) : board ? null : (
             <div className={`empty-event ${styles.empty}`}>
               <span className="event-bracket" aria-hidden="true">
                 [

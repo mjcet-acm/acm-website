@@ -1,35 +1,37 @@
-.intro h2,
-.intro h3 {
-  margin: 0;
-  font-family: var(--font-instrument-serif), Georgia, 'Times New Roman', serif;
-  font-size: clamp(2.5rem, 5vw, 4.6rem);
-  font-weight: 400;
-  line-height: 1.05;
-  letter-spacing: -0.04em;
-  text-wrap: balance;
+.statement {
+  display: grid;
+  gap: var(--space-l) var(--gutter);
 }
 
-.intro strong {
-  color: var(--primary);
+.statement h2 {
+  max-inline-size: 16em;
+  font-size: var(--step-6);
+  line-height: 0.95;
+}
+
+.statement strong {
+  color: var(--tone-link);
+  font-style: italic;
   font-weight: inherit;
 }
 
-.intro p {
-  max-width: 700px;
-  margin: 1.5rem auto 0;
-  color: var(--muted-foreground);
-  font-size: clamp(1.05rem, 1.8vw, 1.2rem);
-  line-height: 1.7;
+.statement p {
+  max-inline-size: 30em;
+  color: var(--tone-muted);
+  font-size: var(--step-1);
+  line-height: 1.5;
 }
 
-.intro p:first-child {
-  margin-top: 0;
-}
+@media (min-width: 60rem) {
+  .statement {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
-.cards {
-  background: var(--card);
-}
+  .statement h2 {
+    grid-column: 1 / -1;
+  }
 
-.cards :global(.about-card-header h2) {
-  text-wrap: balance;
+  .statement p {
+    grid-column: 2;
+  }
 }

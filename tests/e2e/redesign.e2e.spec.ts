@@ -4,7 +4,7 @@ import { getPayload } from 'payload'
 import config from '../../src/payload.config.js'
 
 const base = 'http://localhost:3000'
-const publicPages = ['/', '/about', '/initiatives', '/events', '/team', '/contact', '/posts', '/search']
+const publicPages = ['/', '/about', '/initiatives', '/events', '/team', '/gallery', '/contact', '/posts', '/search']
 
 test.describe('Redesigned public site', () => {
   test('every public page has one main, a heading and no sideways scroll on a phone', async ({
@@ -19,6 +19,16 @@ test.describe('Redesigned public site', () => {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
       expect(overflow, path).toBeLessThanOrEqual(0)
     }
+    await page.close()
+  })
+
+  test('the site stays light on a device set to dark', async ({ browser }) => {
+    const page = await browser.newPage({ colorScheme: 'dark' })
+    // A choice saved by the old theme switcher must not bring dark mode back.
+    await page.addInitScript(() => localStorage.setItem('payload-theme', 'dark'))
+    await page.goto(`${base}/about`)
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+    await expect(page.getByLabel('Select a theme')).toHaveCount(0)
     await page.close()
   })
 
@@ -37,7 +47,9 @@ test.describe('Redesigned public site', () => {
     })
     test.skip(!docs[0], 'no published event in this database')
     await page.goto(`${base}/search?q=${encodeURIComponent(docs[0].title)}`)
-    await expect(page.getByRole('link', { name: docs[0].title, exact: true })).toBeVisible()
+    // The whole card is the link, so look for the title inside it.
+    const title = page.getByRole('heading', { name: docs[0].title, exact: true })
+    await expect(page.locator(`a[href="/events/${docs[0].slug}"]`).filter({ has: title })).toBeVisible()
   })
 
   test('the mobile menu opens, closes with Escape and lists the main pages', async ({
@@ -45,16 +57,29 @@ test.describe('Redesigned public site', () => {
   }) => {
     const page = await browser.newPage({ viewport: { width: 375, height: 800 } })
     await page.goto(`${base}/about`)
-    const toggle = page.locator('.mobile-nav-toggle')
+    const toggle = page.getByRole('button', { name: 'Menu', exact: true })
+    const menu = page.getByRole('dialog', { name: 'Menu' })
     await toggle.click()
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
-    for (const name of ['About', 'Events', 'Team', 'Initiatives', 'Contact']) {
-      await expect(page.locator('.mobile-nav-panel').getByRole('link', { name })).toBeVisible()
+    await expect(menu).toBeVisible()
+    for (const name of ['About', 'Events', 'Team', 'Gallery', 'Initiatives', 'Contact']) {
+      await expect(menu.getByRole('link', { name })).toBeVisible()
     }
     await page.keyboard.press('Escape')
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(menu).toBeHidden()
     await expect(toggle).toBeFocused()
     await page.close()
+  })
+
+  test('the gallery opens a photo, moves on with the arrow key and closes', async ({ page }) => {
+    await page.goto(`${base}/gallery`)
+    await page.getByRole('button', { name: /^Open photo/ }).first().click()
+    const viewer = page.getByRole('dialog', { name: 'Photo viewer' })
+    await expect(viewer).toBeVisible()
+    const first = await viewer.locator('p').innerText()
+    await page.keyboard.press('ArrowRight')
+    await expect(viewer.locator('p')).not.toHaveText(first)
+    await page.keyboard.press('Escape')
+    await expect(viewer).toBeHidden()
   })
 
   test('the team accordion works from the keyboard', async ({ page }) => {
@@ -72,7 +97,9 @@ test.describe('Redesigned public site', () => {
   }) => {
     await page.goto(base)
     await expect(page.locator('.hero-home h1')).toBeVisible()
-    await expect(page.locator('.photo-strip .photo-tile').first()).toBeVisible()
+    await expect(page.locator('.l-showcase')).toHaveCount(1)
+    await expect(page.getByRole('region', { name: 'About the chapter' })).toHaveCount(1)
+    await expect(page.getByRole('heading', { name: 'Recent events' })).toBeVisible()
     for (const name of ['Join the mailing list', 'Join the community chat']) {
       await expect(page.getByRole('link', { name }).first()).toHaveAttribute('href', '/contact')
     }

@@ -141,6 +141,17 @@ export const Events: CollectionConfig<'events'> = {
       label: 'Event Details & Agenda',
     },
     {
+      name: 'photos',
+      type: 'upload',
+      relationTo: 'media',
+      hasMany: true,
+      label: 'Photos from the event',
+      filterOptions: { mimeType: { contains: 'image' } },
+      admin: {
+        description: 'Shown on the event page and on the Gallery page. Give each photo a short alt text.',
+      },
+    },
+    {
       name: 'registrationForm',
       type: 'relationship',
       relationTo: 'forms',

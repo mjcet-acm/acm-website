@@ -44,7 +44,7 @@
   --breakpoint-xl: 80rem;
   --breakpoint-2xl: 86rem;
   --font-mono: var(--font-geist-mono);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-mona);
   --font-serif: var(--font-instrument-serif);
 }
 
@@ -89,6 +89,7 @@
 
 :root {
   /* ACM blue and navy. --primary passes WCAG AA (5.4:1) for text on white. */
+  color-scheme: light;
   --background: #ffffff;
   --foreground: #0b1220;
   --card: #f5f7fb;
@@ -110,6 +111,7 @@
   --input: #cfd8e5;
   --ring: #1360e8;
   --navy: #0b1a33;
+  --font-heavy: var(--font-epilogue), var(--font-geist-sans), sans-serif;
   --navy-deep: #061024;
   --acm-blue: #1a6dff;
   --chart-1: oklch(64.6% 0.222 41.116deg);
@@ -131,6 +133,7 @@
   --error: oklch(75% 0.15 25deg);
 }
 
+/* The site is light only. These colours are for a section over a dark photo (the high impact hero). */
 [data-theme='dark'] {
   --background: #0b1220;
   --foreground: #eef2f8;
@@ -173,6 +176,14 @@
 }
 
 @theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-signal: var(--signal);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

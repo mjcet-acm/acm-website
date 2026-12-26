@@ -3,19 +3,20 @@ import type { Metadata } from 'next'
 import { cn } from '@/utilities/ui'
 import { GeistMono } from 'geist/font/mono'
 import { GeistSans } from 'geist/font/sans'
-import { Instrument_Serif } from 'next/font/google'
+import { Epilogue, Instrument_Serif, Mona_Sans } from 'next/font/google'
 import React from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
 import { Footer } from '@/Footer/Component'
 import { Header } from '@/Header/Component'
-import { Providers } from '@/providers'
-import { InitTheme } from '@/providers/Theme/InitTheme'
+import { Motion } from '@/components/lucenta/Motion'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { draftMode } from 'next/headers'
 
 import './globals.css'
 import './site.css'
+import './lucenta.css'
+import './galley.css'
 import { getServerSideURL } from '@/utilities/getURL'
 
 export const dynamic = 'force-dynamic'
@@ -24,20 +25,23 @@ const instrumentSerif = Instrument_Serif({
   variable: '--font-instrument-serif',
   subsets: ['latin'],
   weight: '400',
+  style: ['normal', 'italic'],
 })
+
+const epilogue = Epilogue({ variable: '--font-epilogue', subsets: ['latin'] })
+
+const monaSans = Mona_Sans({ variable: '--font-mona', subsets: ['latin'] })
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { isEnabled } = await draftMode()
 
   return (
-    <html className={cn(GeistSans.variable, GeistMono.variable, instrumentSerif.variable)} lang="en" suppressHydrationWarning>
+    <html className={cn(GeistSans.variable, GeistMono.variable, instrumentSerif.variable, epilogue.variable, monaSans.variable)} lang="en">
       <head>
-        <InitTheme />
         <link href="/favicon.ico" rel="icon" sizes="48x48" />
         <link href="/apple-touch-icon.png" rel="apple-touch-icon" />
       </head>
       <body>
-        <Providers>
           <a className="skip-link" href="#main-content">
             Skip to content
           </a>
@@ -50,7 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Header />
           <main id="main-content">{children}</main>
           <Footer />
-        </Providers>
+          <Motion />
       </body>
     </html>
   )

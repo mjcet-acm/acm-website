@@ -1,0 +1,149 @@
+.scatter img,
+.disc img {
+  object-fit: cover;
+}
+
+.drift {
+  overflow: clip;
+  padding-block: clamp(4rem, 9vw, 8rem);
+}
+
+.ticker {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  width: max-content;
+  margin: 0;
+  padding-inline: 20px;
+  font-family: var(--font-heavy);
+  font-size: clamp(4rem, 13vw, 12rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+}
+
+.disc {
+  position: relative;
+  width: 0.85em;
+  aspect-ratio: 1;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.scatter {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  width: min(1320px, calc(100% - 40px));
+  margin: clamp(3rem, 7vw, 6rem) auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scatter li {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 0.75rem;
+}
+
+.scatter li:nth-child(even) {
+  top: 3rem;
+}
+
+@media (max-width: 760px) {
+  .scatter {
+    padding-bottom: 3rem;
+  }
+}
+
+@media (min-width: 761px) {
+  .scatter {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    row-gap: 5rem;
+  }
+
+  .scatter li:nth-child(even) {
+    top: 0;
+  }
+
+  .scatter li:nth-child(1) {
+    grid-column: 1 / span 3;
+  }
+
+  .scatter li:nth-child(2) {
+    --drift: 9rem;
+    grid-column: 5 / span 2;
+    align-self: end;
+  }
+
+  .scatter li:nth-child(3) {
+    --drift: 5rem;
+    grid-column: 9 / span 4;
+  }
+
+  .scatter li:nth-child(4) {
+    --drift: 7rem;
+    grid-column: 2 / span 2;
+  }
+
+  .scatter li:nth-child(5) {
+    grid-column: 5 / span 4;
+  }
+
+  .scatter li:nth-child(6) {
+    --drift: 10rem;
+    grid-column: 10 / span 2;
+    align-self: center;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ticker {
+      animation: slide linear both;
+      animation-timeline: view();
+    }
+
+    .scatter li {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+/* Without scroll timelines the line wraps instead of running off the page. */
+@supports not (animation-timeline: view()) {
+  .ticker {
+    flex-wrap: wrap;
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker {
+    flex-wrap: wrap;
+    width: auto;
+    font-size: clamp(3rem, 9vw, 8rem);
+  }
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(12vw);
+  }
+  to {
+    transform: translateX(calc(-100% + 70vw));
+  }
+}
+
+@keyframes drift {
+  from {
+    translate: 0 var(--drift, 2rem);
+  }
+  to {
+    translate: 0 calc(-1 * var(--drift, 2rem));
+  }
+}

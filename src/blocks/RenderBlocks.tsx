@@ -7,6 +7,7 @@ import { CallToActionBlock } from '@/blocks/CallToAction/Component'
 import { CommunityBlock } from '@/blocks/Community/Component'
 import { ContentBlock } from '@/blocks/Content/Component'
 import { EventStripBlock } from '@/blocks/EventStrip/Component'
+import { FaqBlock } from '@/blocks/Faq/Component'
 import { FormBlock } from '@/blocks/Form/Component'
 import { HistoryBlock } from '@/blocks/History/Component'
 import { InitiativesBlock } from '@/blocks/Initiatives/Component'
@@ -22,6 +23,7 @@ const blockComponents = {
   content: ContentBlock,
   cta: CallToActionBlock,
   eventStrip: EventStripBlock,
+  faq: FaqBlock,
   formBlock: FormBlock,
   history: HistoryBlock,
   initiatives: InitiativesBlock,
@@ -37,6 +39,7 @@ const fullBleed = new Set([
   'community',
   'cta',
   'eventStrip',
+  'faq',
   'history',
   'initiatives',
   'quotes',
@@ -47,8 +50,10 @@ const fullBleed = new Set([
 
 export const RenderBlocks: React.FC<{
   blocks: Page['layout'][0][]
+  // Home shows events as large stacked cards instead of small ones.
+  stackEvents?: boolean
 }> = (props) => {
-  const { blocks } = props
+  const { blocks, stackEvents } = props
 
   const hasBlocks = blocks && Array.isArray(blocks) && blocks.length > 0
 
@@ -64,9 +69,12 @@ export const RenderBlocks: React.FC<{
             if (Block) {
               const rendered = (
                 // @ts-expect-error there may be some mismatch between the expected types here
-                <Block {...block} disableInnerContainer />
+                <Block {...block} disableInnerContainer stackEvents={stackEvents} />
               )
-              return fullBleed.has(blockType) ? (
+              const wide =
+                fullBleed.has(blockType) ||
+                (blockType === 'content' && block.appearance !== 'default')
+              return wide ? (
                 <Fragment key={index}>{rendered}</Fragment>
               ) : (
                 <div className="my-16" key={index}>

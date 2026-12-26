@@ -1049,7 +1049,8 @@ body:has(.hero-home) .site-header {
   color: white;
 }
 
-.site-footer::before {
+.site-footer::before,
+.l-site-footer::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -2315,13 +2316,7 @@ body:has(.hero-home) .site-header {
   display: block;
 }
 
-[data-theme='dark'] .site-header[data-tone='light'] .brand-logo-navy {
-  display: none;
-}
 
-[data-theme='dark'] .site-header[data-tone='light'] .brand-logo-white {
-  display: block;
-}
 
 .desktop-nav a[aria-current='page']:not(.nav-cta)::after {
   transform: scaleX(1);
@@ -2455,4 +2450,240 @@ body:has(.admin-bar.block) {
 
 .dark-band > .join-block:first-child {
   margin-top: 0;
+}
+
+/* Heavy display type for the adapted sections. The home hero, thesis sentence and team keep the serif. */
+.section h2,
+.dark-band h2,
+.cta-band h2,
+.page-hero h1 {
+  font-family: var(--font-heavy);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.section h2,
+.dark-band h2 {
+  font-size: clamp(2.4rem, 6vw, 5rem);
+  text-align: left;
+}
+
+.page-hero h1 {
+  font-size: clamp(3.1rem, 10vw, 8.75rem);
+}
+
+.team-accordion h2 {
+  font-size: inherit;
+  letter-spacing: inherit;
+}
+
+.centered-copy h2 {
+  text-align: center;
+}
+
+/* The header slides away going down and returns going up. */
+.site-header {
+  transition:
+    translate 500ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 240ms ease,
+    box-shadow 240ms ease,
+    color 240ms ease;
+}
+
+.site-header[data-hidden]:not(:focus-within, :has([aria-expanded='true'])) {
+  translate: 0 -110%;
+}
+
+/* Pills end in a round arrow that turns on hover. */
+.button:not(:has(.external-arrow))::after {
+  content: '';
+  width: 2.1rem;
+  aspect-ratio: 1;
+  margin: -0.4rem -0.95rem -0.4rem 0.35rem;
+  border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b1a33' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14m-6-6 6 6-6 6'/%3E%3C/svg%3E")
+      center / 1rem no-repeat,
+    white;
+  transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.button-light:not(:has(.external-arrow))::after {
+  background-color: #a9c8ff;
+}
+
+.button:hover::after {
+  transform: rotate(-45deg);
+}
+
+/* Closing call to action: a bright band, huge heading left, buttons right. */
+.cta-band {
+  background: #1360e8;
+  padding-block: clamp(4rem, 9vw, 8rem);
+  color: white;
+}
+
+.cta-inner {
+  display: grid;
+  align-items: end;
+  gap: 2.5rem;
+}
+
+.cta-band h2 {
+  margin: 0;
+  font-size: clamp(3rem, 8.5vw, 7.5rem);
+}
+
+.cta-band p {
+  max-width: 34rem;
+  margin: 1.5rem 0 0;
+  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+  line-height: 1.5;
+}
+
+.cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.cta-band .button-outline-light {
+  border-color: white;
+}
+
+@media (min-width: 980px) {
+  .cta-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .cta-actions {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+}
+
+/* The chapter's name across the whole footer, cut by the page edge. */
+.footer-giant {
+  margin: 0;
+  padding-block: 0.1em 0;
+  color: white;
+  font-family: var(--font-heavy);
+  font-size: 17.5vw;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.07em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.site-footer {
+  padding-bottom: 0;
+}
+
+/* Phone menu: the whole screen, in very large type. */
+@media (max-width: 720px) {
+  .mobile-nav-panel {
+    inset: 100% calc(50% - 50vw) auto;
+    align-content: start;
+    height: calc(100dvh - 64px);
+    overflow-y: auto;
+    border: 0;
+    border-radius: 0;
+    padding: 1.5rem 20px;
+  }
+
+  .mobile-nav-panel a {
+    padding: 1rem 0 0.8rem;
+    font-family: var(--font-heavy);
+    font-size: clamp(2.5rem, 12vw, 4rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.055em;
+  }
+
+  body:has(.mobile-nav-toggle[aria-expanded='true']) {
+    overflow: hidden;
+  }
+
+  .site-header:has([aria-expanded='true']) {
+    background: var(--navy);
+    color: white;
+  }
+
+  /* The open menu is always navy, whatever the page beneath it. */
+  .site-header[data-tone]:has([aria-expanded='true']) .brand-logo-white {
+    display: block;
+  }
+
+  .site-header[data-tone]:has([aria-expanded='true']) .brand-logo-navy {
+    display: none;
+  }
+
+  .site-header[data-tone] .mobile-nav-toggle[aria-expanded='true'] {
+    border-color: rgb(255 255 255 / 0.45);
+    background: transparent;
+    color: white;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section-heading-row h2,
+    .about-card-header h2,
+    .cta-band h2 {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+
+    .about-history-media img {
+      scale: 1.12;
+      animation: image-drift linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(3rem);
+  }
+}
+
+@keyframes image-drift {
+  from {
+    translate: 0 -5%;
+  }
+  to {
+    translate: 0 5%;
+  }
+}
+
+/* Every page shares the ported header's side margins; the thesis sentence keeps its narrower measure. */
+.container-wide:not(.thesis) {
+  width: min(110rem, 100%);
+  padding-inline: var(--gutter);
+}
+
+/* The ported page head sits on the page background, not on a photo. */
+.l-page-head .page-hero-description {
+  color: var(--ink-2);
+}
+
+.l-page-head input[type='search'] {
+  border: 1px solid var(--line-strong);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.l-page-head:has(.page-hero-actions) {
+  padding-bottom: clamp(4rem, 8vw, 8rem);
+}
+
+/* Keeps the code pattern above the footer's navy and below its text. */
+.l-site-footer {
+  isolation: isolate;
 }

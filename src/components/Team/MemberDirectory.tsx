@@ -9,7 +9,7 @@ import { SocialIcon } from '@/components/SocialIcon'
 import type { TeamGroup } from './groupTeam'
 import styles from './team.module.css'
 
-const socialLinks = [
+export const socialLinks = [
   { key: 'linkedin', icon: 'linkedin', label: 'LinkedIn' },
   { key: 'github', icon: 'github', label: 'GitHub' },
   { key: 'twitter', icon: 'x', label: 'X' },
@@ -17,7 +17,7 @@ const socialLinks = [
 ] as const
 
 // Only web links from the CMS become hrefs; anything else (e.g. "javascript:") is dropped.
-const isWebUrl = (url?: string | null): url is string => Boolean(url && /^https?:\/\//i.test(url))
+export const isWebUrl = (url?: string | null): url is string => Boolean(url && /^https?:\/\//i.test(url))
 
 function Member({ member, index, Name }: { member: Team; index: number; Name: 'h3' | 'h4' }) {
   const photo = member.photo && typeof member.photo === 'object' ? member.photo : null

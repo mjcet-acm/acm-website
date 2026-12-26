@@ -7,12 +7,16 @@ import { getPayload } from 'payload'
 import type { Event } from '@/payload-types'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
-import { EventCard } from '@/components/EventCard'
+import { eventStatusLabel, eventTypeLabels } from '@/components/EventCard'
+import { formatEventDate } from '@/components/EventCard/eventDate'
+import { EventStack } from '@/components/EventStack'
+import { EventIndex, type IndexEvent } from '@/components/lucenta/EventIndex'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { PageHero } from '@/components/PageHero'
 import { RenderHero } from '@/heros/RenderHero'
 import { splitEvents } from '@/utilities/eventStatus'
 import { generateMeta } from '@/utilities/generateMeta'
+import { posterColor } from '@/utilities/posterColor'
 import { queryPageBySlug } from '@/utilities/queryPageBySlug'
 
 export const dynamic = 'force-dynamic'
@@ -49,17 +53,21 @@ async function findEvents(): Promise<Event[]> {
   }
 }
 
-function EventGrid({ events }: { events: Event[] }) {
-  return (
-    <div className="about-card-grid">
-      {events.map((event) => (
-        <EventCard key={event.id} event={event} />
-      ))}
-    </div>
-  )
-}
+const yearFormat = new Intl.DateTimeFormat('en-GB', { year: 'numeric', timeZone: 'Asia/Kolkata' })
 
-const count = (n: number) => `${n} ${n === 1 ? 'event' : 'events'}`
+const toIndexEvent = async (event: Event): Promise<IndexEvent> => ({
+  ...(await posterColor(event.bannerImage)),
+  id: event.id,
+  slug: event.slug ?? '',
+  title: event.title,
+  summary: event.summary,
+  type: eventTypeLabels[event.eventType] ?? event.eventType,
+  date: formatEventDate(event.startDate),
+  year: yearFormat.format(new Date(event.startDate)),
+  status: eventStatusLabel(event),
+  venue: event.venue,
+  poster: typeof event.bannerImage === 'object' ? event.bannerImage : null,
+})
 
 export default async function EventsPage() {
   const [{ isEnabled: draft }, page, events] = await Promise.all([
@@ -78,40 +86,30 @@ export default async function EventsPage() {
         <PageHero title="Events" description={fallbackMeta.description as string} />
       )}
 
-      <section className="section" aria-labelledby="upcoming-events">
-        <div className="container-wide">
-          <div className="section-heading-row">
-            <h2 id="upcoming-events">Upcoming</h2>
-            {upcoming.length > 0 && <p>{count(upcoming.length)}</p>}
-          </div>
+      <section
+        className="l-shell pt-[clamp(3rem,6vw,5rem)] pb-[clamp(4rem,8vw,8rem)]"
+        aria-labelledby="upcoming-events"
+      >
+        <h2 id="upcoming-events" className="l-display l-display-lg">
+          Upcoming
+        </h2>
+        <div className="mt-10">
           {upcoming.length > 0 ? (
-            <EventGrid events={upcoming} />
+            <EventStack events={upcoming} />
           ) : (
-            <div className="empty-event">
-              <span className="event-bracket" aria-hidden="true">
-                [
-              </span>
-              <div>
-                <h3>Nothing scheduled yet</h3>
-                <p>New workshops, contests and talks are announced here first.</p>
-              </div>
-              <span className="event-bracket" aria-hidden="true">
-                ]
-              </span>
-            </div>
+            <p className="l-lead border-t border-line pt-6">
+              Nothing scheduled yet. New workshops, contests and talks are announced here first.
+            </p>
           )}
         </div>
       </section>
 
       {past.length > 0 && (
-        <section className="section" aria-labelledby="past-events">
-          <div className="container-wide">
-            <div className="section-heading-row">
-              <h2 id="past-events">Past events</h2>
-              <p>{count(past.length)}</p>
-            </div>
-            <EventGrid events={past} />
-          </div>
+        <section className="l-shell pb-[clamp(5rem,10vw,10rem)]" aria-labelledby="past-events">
+          <h2 id="past-events" className="l-display l-display-lg mb-10">
+            Past events
+          </h2>
+          <EventIndex events={await Promise.all(past.map(toIndexEvent))} />
         </section>
       )}
 

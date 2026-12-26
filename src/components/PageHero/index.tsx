@@ -6,45 +6,39 @@ import { Media } from '@/components/Media'
 
 export const fallbackHeroImage = '/hero/banner.webp'
 
-// Dark photo band at the top of inner pages. Pass `title`/`description`, or rich text as children.
+// Lucenta's page head: a very large title, a lead line, then the page's photo drifting in a frame.
+// Pass `title`/`description`, or rich text as children.
 export function PageHero({
   title,
   description,
   media,
-  lazyFallback,
   children,
 }: {
   title?: string | null
   description?: string | null
   media?: MediaType | number | null
-  // The 404 tree ships inside every page's payload; a lazy image keeps React from preloading it everywhere.
-  lazyFallback?: boolean
   children?: React.ReactNode
 }) {
   return (
-    <section
-      data-header-tone="overlay"
-      className={`page-hero${description ? ' page-hero-with-description' : ''}`}
-    >
-      {media && typeof media === 'object' ? (
-        <Media fill priority resource={media} imgClassName="page-hero-image" />
-      ) : (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          className="page-hero-image"
-          src={fallbackHeroImage}
-          srcSet="/hero/banner-800.webp 800w, /hero/banner.webp 1600w"
-          sizes="100vw"
-          alt=""
-          loading={lazyFallback ? 'lazy' : undefined}
-        />
-      )}
-      <div className="page-hero-shade" />
-      <div className="container-wide page-hero-copy">
-        {title && <h1>{title}</h1>}
-        {description && <p className="page-hero-description">{description}</p>}
+    <>
+      <section className="l-shell l-page-head">
+        {title && (
+          <h1>
+            <span className="l-mask-line">
+              <span>{title}</span>
+            </span>
+          </h1>
+        )}
+        {description && <p>{description}</p>}
         {children}
-      </div>
-    </section>
+      </section>
+      {media && typeof media === 'object' && (
+        <div className="mt-[clamp(3rem,7vw,6rem)] px-(--gutter)">
+          <div className="l-media l-parallax l-studio-hero">
+            <Media fill priority resource={media} htmlElement={null} size="100vw" />
+          </div>
+        </div>
+      )}
+    </>
   )
 }

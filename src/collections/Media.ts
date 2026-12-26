@@ -30,6 +30,16 @@ export const Media: CollectionConfig = {
       //required: true,
     },
     {
+      name: 'showInGallery',
+      type: 'checkbox',
+      label: 'Show on the Gallery page',
+      defaultValue: false,
+      admin: {
+        position: 'sidebar',
+        description: 'Photos added to an event appear there without this.',
+      },
+    },
+    {
       name: 'caption',
       type: 'richText',
       editor: lexicalEditor({

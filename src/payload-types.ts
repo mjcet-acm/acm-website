@@ -226,6 +226,7 @@ export interface Page {
     | InitiativesBlock
     | HistoryBlock
     | CommunityBlock
+    | FaqBlock
   )[];
   meta?: {
     title?: string | null;
@@ -302,6 +303,10 @@ export interface Post {
 export interface Media {
   id: number;
   alt?: string | null;
+  /**
+   * Photos added to an event appear there without this.
+   */
+  showInGallery?: boolean | null;
   caption?: {
     root: {
       type: string;
@@ -1028,6 +1033,23 @@ export interface CommunityBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FaqBlock".
+ */
+export interface FaqBlock {
+  heading: string;
+  items?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'faq';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "events".
  */
 export interface Event {
@@ -1060,6 +1082,10 @@ export interface Event {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Shown on the event page and on the Gallery page. Give each photo a short alt text.
+   */
+  photos?: (number | Media)[] | null;
   /**
    * Select a form created in Form Builder to enable direct on-site registration.
    */
@@ -1436,6 +1462,7 @@ export interface PagesSelect<T extends boolean = true> {
         initiatives?: T | InitiativesBlockSelect<T>;
         history?: T | HistoryBlockSelect<T>;
         community?: T | CommunityBlockSelect<T>;
+        faq?: T | FaqBlockSelect<T>;
       };
   meta?:
     | T
@@ -1699,6 +1726,22 @@ export interface CommunityBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FaqBlock_select".
+ */
+export interface FaqBlockSelect<T extends boolean = true> {
+  heading?: T;
+  items?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts_select".
  */
 export interface PostsSelect<T extends boolean = true> {
@@ -1744,6 +1787,7 @@ export interface EventsSelect<T extends boolean = true> {
   bannerImage?: T;
   summary?: T;
   content?: T;
+  photos?: T;
   registrationForm?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1780,6 +1824,7 @@ export interface TeamSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  showInGallery?: T;
   caption?: T;
   folder?: T;
   updatedAt?: T;

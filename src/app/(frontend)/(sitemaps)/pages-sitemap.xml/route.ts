@@ -31,6 +31,10 @@ const getPagesSitemap = unstable_cache(
         loc: `${SITE_URL}/team`,
         lastmod: dateFallback,
       },
+      {
+        loc: `${SITE_URL}/gallery`,
+        lastmod: dateFallback,
+      },
     ]
 
     if (!process.env.DATABASE_URL) {
@@ -92,7 +96,7 @@ const getPagesSitemap = unstable_cache(
           lastmod: event.updatedAt || dateFallback,
         }))
 
-      // The "events" and "team" pages hold those routes' headings; keep one entry per URL.
+      // The "events", "team" and "gallery" pages hold those routes' headings; keep one entry per URL.
       const all = [...defaultSitemap, ...sitemap, ...eventsSitemap]
       return [...new Map(all.map((entry) => [entry.loc, entry])).values()]
     } catch {
